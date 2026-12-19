@@ -29,12 +29,19 @@ const FRAGILE := "f"  # cracked floor: it holds once, then falls in behind you (
 const SWITCH := "s"  # stepping on it flips every block: yellow ones go down, purple ones up (or back)
 const YELLOW := "y"  # a block, down (walkable) while the switches are on
 const PURPLE := "u"  # a block, down (walkable) while the switches are off
+const SPRING := "j"  # bounces Pico over the next cell (a hole, a crate, a gate...)
+const GEM := "*"  # a gem lying there: Pico (or his reflection) takes it by walking on it
+const TREASURE := "G"  # the treasure door: a door once every gem of the level is taken, a wall before
+const TWIN := "m"  # where Pico's reflection starts: it moves like him, but left and right swapped
 
 const ARROWS := {"^": Vector2i.UP, ">": Vector2i.RIGHT, "v": Vector2i.DOWN, "<": Vector2i.LEFT}
 const ARROW_ORDER := ["^", ">", "v", "<"]  # clockwise
 const PAINTS := {"w": "white", "r": "red", "b": "blue"}
 const TINT_CODES := {"white": 0, "red": 1, "blue": 2}
 const PICKUPS := {PLANK: "plank", KEY: "key"}  # cell -> item it gives
+const BELTS := {"N": Vector2i.UP, "E": Vector2i.RIGHT, "S": Vector2i.DOWN, "W": Vector2i.LEFT}  # conveyor belts
+const TWIN_GROUND := [FLOOR, FILLED, BRIDGE, PLATE, GEM, VOID]  # where the reflection walks (it falls into holes)
+const MAX_CARRY := 64  # a ride on belts, ice and springs never lasts longer (belts in a loop)
 const CRATE_GROUND := [FLOOR, FILLED, BRIDGE, ICE, PLATE, VOID]  # where a crate can be pushed (and open gates)
 
 var room := ""
@@ -53,6 +60,8 @@ var _over: Dictionary  # Vector3i -> cell that replaced the grid's (chalk opened
 var _turns: PackedByteArray  # per stair: index in ARROW_ORDER
 var _crates: Dictionary  # Vector3i -> true
 var switched := false  # flipped by every switch Pico steps on
+var twin := Vector2i(-1, -1)  # the reflection, in its own room (see Layout.twin_room)
+var twin_facing := Vector2i.DOWN
 
 
 ## The level as loaded. Positions are Vector3i(x, y, room index).
@@ -63,6 +72,9 @@ class Layout:
 	var stair_at := {}  # Vector3i -> index in stairs
 	var plates: Array[Vector3i] = []
 	var exits: Array[Vector2i] = []  # cells that are or may become doors (one room, no ice), for estimate()
+	var gems: Array[Vector3i] = []
+	var twin_room := -1  # the room of Pico's reflection, -1 if there is none
+	var fast := false  # ice, belts or springs: one action may move several cells
 
 
 static func from_level(level: Dictionary) -> Board:
@@ -94,24 +106,26 @@ static func from_level(level: Dictionary) -> Board:
 					l.stair_at[at] = l.stairs.size()
 					l.stairs.append(at)
 					b._turns.append(ARROW_ORDER.find(ch))
-				elif ch == PLATE:
+				if ch == PLATE:
 					l.plates.append(at)
+				elif ch == GEM:
+					l.gems.append(at)
+				elif ch == TWIN:
+					l.twin_room = ri
+					b.twin = Vector2i(x, y)
+					ch = FLOOR
+				l.fast = l.fast or ch in [ICE, SPRING] or BELTS.has(ch)
 				row.append(ch)
 			grid.append(row)
 		l.grids.append(grid)
 	b.items.assign(level.get("items", []))
 	assert(found_start, "level has no start '@'")
-	if l.grids.size() == 1:
-		var exits: Array[Vector2i] = []
-		var ice := false
+	if l.grids.size() == 1 and not l.fast:
 		for y in l.grids[0].size():
 			var row: PackedStringArray = l.grids[0][y]
 			for x in row.size():
-				ice = ice or row[x] == ICE
-				if row[x] in [DOOR, CHALK_DOOR, LOCKED_DOOR]:
-					exits.append(Vector2i(x, y))
-		if not ice:
-			l.exits = exits
+				if row[x] in [DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE]:
+					l.exits.append(Vector2i(x, y))
 	return b
 
 
@@ -130,6 +144,8 @@ func clone() -> Board:
 	b._turns = _turns.duplicate()
 	b._crates = _crates.duplicate()
 	b.switched = switched
+	b.twin = twin
+	b.twin_facing = twin_facing
 	return b
 
 
@@ -148,6 +164,8 @@ func state_key() -> PackedInt32Array:
 	key.append_array(_packed(_crates))
 	key.append(-1)
 	key.append(int(switched))
+	key.append(twin.x)
+	key.append(twin.y)
 	for t in _turns:
 		key.append(t)
 	return key
@@ -188,7 +206,7 @@ func room_size(in_room: String = "") -> Vector2i:
 
 
 ## A lower bound on the actions left: the walk to the nearest way out.
-## One action moves one cell at most, except on ice or through a hut: there it says 0.
+## One action moves one cell at most, except on ice, belts, springs or through a hut: there it says 0.
 func estimate() -> int:
 	if _layout.exits.is_empty():
 		return 0
@@ -235,7 +253,8 @@ func gates_open() -> bool:
 		if plate.z != _ri:
 			continue
 		any = true
-		if not (_crates.has(plate) or Vector2i(plate.x, plate.y) == pos):
+		var p := Vector2i(plate.x, plate.y)
+		if not (_crates.has(plate) or p == pos or (plate.z == _layout.twin_room and p == twin)):
 			return false
 	return any
 
@@ -262,30 +281,54 @@ func move(swipe: Vector2i) -> Array[String]:
 	crumbled = Vector2i(-1, -1)
 	var left := Vector3i(pos.x, pos.y, _ri)
 	var on_fragile := cell(pos) == FRAGILE
+	var with_twin := twin_here()
 	var moved := _step(dir, events)
-	while moved and not (won or lost) and cell(pos) == ICE:
-		moved = _step(dir, events, true)
-	if moved and on_fragile:  # no way back over it
+	var went := moved
+	var ride := 0
+	while moved and not (won or lost) and ride < MAX_CARRY:  # ice, belts and springs carry Pico on
+		ride += 1
+		var here := cell(pos)
+		if here == ICE:
+			moved = _step(dir, events, "slide")
+		elif here == SPRING:
+			moved = _step(dir, events, "hop", 2)
+		elif BELTS.has(here):
+			moved = _step(BELTS[here], events, "belt")
+		else:
+			break
+	if went and on_fragile:  # no way back over it
 		_over[left] = VOID
 		if left.z == _ri:
 			crumbled = Vector2i(left.x, left.y)
 		events.append("crumble")
+	if with_twin and twin_here() and not (won or lost):
+		_move_twin(Vector2i(-dir.x, dir.y), events)
 	_turn_unwatched_arrows()
 	return events
 
 
 ## One cell forward: blocked, pushed into, or walked onto. Returns true if Pico moved.
-func _step(dir: Vector2i, events: Array[String], sliding := false) -> bool:
-	var target := pos + dir
+## `ride` is how Pico is carried: "" (he walks), "slide" (ice), "hop" (a spring throws him
+## `reach` cells ahead, over what lies between) or "belt". Only a walk bumps loudly.
+func _step(dir: Vector2i, events: Array[String], ride := "", reach := 1) -> bool:
+	var target := pos + dir * reach
 	var ch := cell(target)
+	var quiet := ride != ""
 
+	if ride == "hop":
+		var over := pos + dir
+		if is_opaque(cell(over)) or is_raised(cell(over)) or has_crate(target) or _twin_at(target):
+			return false  # too high to jump over, or something where he would land: he stays on the spring
+	if _twin_at(target):
+		events.append("twin_bump")
+		return false
 	if has_crate(target):
-		if not _push_crate(target, dir, events):
-			if not sliding:
+		if ride == "belt" or not _push_crate(target, dir, events):
+			if not quiet:
 				events.append("crate_blocked")
 			return false
 	elif ch == WALL:
-		if not sliding:
+		if not quiet:
 			events.append("bump")
 		return false
 	elif ch == CRACKED_WALL:
@@ -320,16 +363,19 @@ func _step(dir: Vector2i, events: Array[String], sliding := false) -> bool:
 	elif ch == GATE and not gates_open():
 		events.append("gate_closed")
 		return false
+	elif ch == TREASURE and gems_left() > 0:
+		events.append("treasure_locked")
+		return false
 
 	var was_pressed := gates_open()
 	pos = target
-	events.append("slide" if sliding else "step")
+	events.append({"": "step", "slide": "slide", "hop": "hop", "belt": "belt"}[ride])
 	if ch == FAKE_WALL:
 		events.append("fake_wall")
 	elif ch == VOID:
 		lost = true
 		events.append("fall")
-	elif ch == DOOR:
+	elif ch == DOOR or ch == TREASURE:
 		won = true
 		events.append("win")
 	elif PAINTS.has(ch):
@@ -345,6 +391,8 @@ func _step(dir: Vector2i, events: Array[String], sliding := false) -> bool:
 		items.append(PICKUPS[ch])
 		_set_cell(target, FLOOR)
 		events.append("pickup")
+	elif ch == GEM:
+		_take_gem(Vector3i(target.x, target.y, _ri), "gem", events)
 	if gates_open() != was_pressed and not _layout.plates.is_empty():
 		events.append("gates_open" if gates_open() else "gates_shut")
 	return true
@@ -372,7 +420,7 @@ func _push_crate(at: Vector2i, dir: Vector2i, events: Array[String]) -> bool:
 
 
 func _crate_can_enter(p: Vector2i) -> bool:
-	if has_crate(p) or p == pos:
+	if has_crate(p) or p == pos or _twin_at(p):
 		return false
 	var ch := cell(p)
 	return ch in CRATE_GROUND or (ch == GATE and gates_open())
@@ -394,7 +442,65 @@ func is_raised(ch: String) -> bool:
 
 
 static func is_opaque(ch: String) -> bool:
-	return ch in [WALL, FAKE_WALL, CRACKED_WALL, DOOR, PAINTED_DOOR, CHALK_DOOR, LOCKED_DOOR] or ch.is_valid_int()
+	return ch in [WALL, FAKE_WALL, CRACKED_WALL, DOOR, PAINTED_DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE] or ch.is_valid_int()
+
+
+# --- Gems and the treasure door ------------------------------------------------
+
+func gems_left() -> int:
+	var n := 0
+	for g in _layout.gems:
+		if not _over.has(g):
+			n += 1
+	return n
+
+
+func has_treasure() -> bool:
+	return not _layout.gems.is_empty()
+
+
+func _take_gem(at: Vector3i, event: String, events: Array[String]) -> void:
+	_over[at] = FLOOR
+	events.append(event)
+	if gems_left() == 0:
+		events.append("treasure_open")
+
+
+# --- Pico's reflection: it moves with him, left and right swapped ---------------
+
+## True when the reflection is in the room shown.
+func twin_here() -> bool:
+	return _layout.twin_room == _ri and twin.x >= 0
+
+
+func has_twin() -> bool:
+	return _layout.twin_room != -1
+
+
+func _twin_at(p: Vector2i) -> bool:
+	return twin_here() and p == twin
+
+
+## One cell, never more: it walks on plain floor only, presses buttons, takes gems,
+## and falls into holes (the level is lost). Walls, crates and Pico stop it.
+func _move_twin(dir: Vector2i, events: Array[String]) -> void:
+	twin_facing = dir
+	var target := twin + dir
+	var ch := cell(target, _layout.names[_layout.twin_room])
+	var walkable := ch in TWIN_GROUND or (ch == GATE and gates_open()) or ((ch == YELLOW or ch == PURPLE) and not is_raised(ch))
+	if not walkable or target == pos or has_crate(target):
+		return
+	var was_pressed := gates_open()
+	twin = target
+	events.append("twin_step")
+	if ch == VOID:
+		lost = true
+		events.append("twin_fall")
+		return
+	if ch == GEM:
+		_take_gem(Vector3i(target.x, target.y, _layout.twin_room), "twin_gem", events)
+	if gates_open() != was_pressed:
+		events.append("gates_open" if gates_open() else "gates_shut")
 
 
 ## Stairs you are not looking at turn a quarter clockwise, in every room.

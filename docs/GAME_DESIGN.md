@@ -32,6 +32,10 @@ Le jeu ne fait pas que des puzzles : il apprend à l'enfant à **repérer les me
 | (après la révélation) | **Les murs fissurés.** Certaines fissures sont solides. | `x` |
 | (la revanche) | **La glace.** On glisse tout droit jusqu'à un obstacle : les rochers deviennent des freins. | `i` |
 | (la revanche) | **Les caisses.** On les pousse d'une case (jamais deux à la fois). Dans un trou, elles font un pont ; sur la glace, elles glissent ; dans un coin, elles sont coincées. Elles cachent aussi ce qu'il y a derrière (le regard s'y arrête). | `o` |
+| (le château) | **Les ressorts.** Pico saute par-dessus la case suivante : trous, caisses, grilles fermées. Pas par-dessus un mur. Un ressort qui jette dans un trou est un piège. | `j` |
+| (le château) | **Les tapis roulants.** Ils emportent Pico jusqu'à leur bout ; impossible de les remonter. Ils peuvent jeter dans un trou. | `N E S W` |
+| (le château) | **Gemmes et porte au trésor.** La porte ne s'ouvre qu'avec toutes les gemmes : il faut tout visiter, souvent sur du sol fissuré (dans quel ordre ?) ou sur la glace (une gemme freine). | `*` `G` |
+| (le château) | **Le reflet.** Un double de Pico, gauche et droite inversées. Il appuie sur les boutons et ramasse des gemmes, mais tombe dans les trous. Se cogner contre un mur permet de le déplacer seul. | `m` |
 | (la revanche) | **Boutons et grilles.** Les grilles s'ouvrent tant que tous les boutons de la pièce sont appuyés, par Pico ou par une caisse. On entre dans une grille ouverte, et on en ressort même fermée. | `p` `g` |
 
 Règle commune : **une action = un tic du monde** (pas, choc, objet posé ou porte ouverte).
@@ -68,9 +72,9 @@ Les trois modes s'ouvrent après le niveau 6, quand l'enfant connaît portes et 
 
 ## Costumes
 
-14 costumes pour Pico (couleur + chapeau : casquette, oreilles de chat, couronne, chapeau de magicien, bonnet de nuit, bandeau de ninja, casque de chantier, cache-oreilles…), chacun débloqué par un objectif : étoiles, chutes (« Fantôme »), portes dessinées crues (« Bouffon »), passage secret (« Robot »), séries du défi, rêves d'affilée, histoire finie, caisses poussées (« Déménageur »), revanche finie (« Esquimau »), toutes les étoiles. Les échecs rapportent aussi quelque chose. Un bandeau « Nouveau costume ! » apparaît au moment où l'objectif est atteint.
+15 costumes pour Pico (couleur + chapeau : casquette, oreilles de chat, couronne, chapeau de magicien, bonnet de nuit, bandeau de ninja, casque de chantier, cache-oreilles…), chacun débloqué par un objectif : étoiles, chutes (« Fantôme »), portes dessinées crues (« Bouffon »), passage secret (« Robot »), séries du défi, rêves d'affilée, histoire finie, caisses poussées (« Déménageur »), revanche finie (« Esquimau »), château fini (« Acrobate », bonnet à hélice), toutes les étoiles. Un costume gagné reste gagné, même quand de nouveaux niveaux ajoutent des étoiles. Les échecs rapportent aussi quelque chose. Un bandeau « Nouveau costume ! » apparaît au moment où l'objectif est atteint.
 
-## Progression (53 niveaux)
+## Progression (89 niveaux)
 
 | # | Acte | Titre | Apprend |
 |---|---|---|---|
@@ -126,9 +130,45 @@ Les trois modes s'ouvrent après le niveau 6, quand l'enfant connaît portes et 
 | 50 | | Le grand mélange | Rouge, planche, blocs et trous |
 | 51 | XV. La revanche de Filou | Le grand lac | Le lac le plus long |
 | 52 | | Caisses à l'envers | Pousser des caisses en rouge |
-| 53 | | La toute dernière farce | Tout ensemble, à l'envers, puis la vraie fin |
+| 53 | | La toute dernière farce | Tout ensemble, à l'envers |
+| 54 | XVI. Les ressorts | Boing ! | Le ressort saute par-dessus un trou |
+| 55 |  | Saute-mouton | Un ressort saute une case, pas deux |
+| 56 |  | Le coin | Seul un ressort fait sortir du coin |
+| 57 |  | Le grand saut | Caisse dans un trou + ressorts |
+| 58 |  | Ressorts farceurs | Boucher le trou devant la porte |
+| 59 |  | Le trampoline | Sauter pour aller chercher la caisse |
+| 60 | XVII. Les tapis roulants | Le tapis | Le tapis emporte jusqu'au bout |
+| 61 |  | L'autoroute | On ne remonte pas un tapis |
+| 62 |  | Le tapis à caisses | Prévoir où chaque tapis mène |
+| 63 |  | Tapis piégé | Un tapis peut jeter dans un trou |
+| 64 |  | Retour à l'envoyeur | Tapis qui ramènent en arrière + caisse |
+| 65 |  | La grande usine | Les tapis comme des murs |
+| 66 | XVIII. Les gemmes | Les gemmes | Toutes les gemmes ouvrent la porte au trésor |
+| 67 |  | La gemme fragile | Gemmes et sol fissuré |
+| 68 |  | Le bon ordre | Le bon ordre, chaque fissure une fois |
+| 69 |  | Juste devant la porte | Garder la fissure devant la porte pour la fin |
+| 70 |  | Gemmes gelées | Une gemme freine sur la glace |
+| 71 |  | Les caisses au trésor | Boucher des trous pour atteindre les gemmes |
+| 72 | XIX. Le reflet | Le reflet | Le reflet appuie sur le bouton |
+| 73 |  | Le bouton du reflet | Amener le reflet sur le bouton |
+| 74 |  | Attention, reflet ! | Ne pas faire tomber le reflet |
+| 75 |  | Chacun son bouton | Se cogner pour déplacer le reflet seul |
+| 76 |  | Le reflet gourmand | Le reflet ramasse une gemme |
+| 77 |  | Le miroir | Le reflet tient la grille ouverte |
+| 78 | XX. Les inventions de Filou | Le reflet fragile | Reflet + sol fissuré |
+| 79 |  | Gemmes volantes | Ressorts + gemmes |
+| 80 |  | Le reflet ne saute pas | Pico saute, le reflet marche |
+| 81 |  | Le tapis aux trésors | Tapis + gemmes |
+| 82 |  | Gemmes à bascule | Blocs + gemmes |
+| 83 |  | Le reflet et la caisse | Reflet + caisse + bouton |
+| 84 | XXI. Le château de Filou | La porte du château | Reflet + caisses |
+| 85 |  | La salle de bal gelée | Gemmes sur la glace, version longue |
+| 86 |  | Les cuisines | Tapis + caisse, version longue |
+| 87 |  | Les tours | Reflet + blocs + grille |
+| 88 |  | L'atelier | Le reflet ne marche pas sur les tapis |
+| 89 |  | Le trésor de Filou | Tout le château, puis la dernière fin |
 
-Après le niveau 22, l'histoire se termine (Filou annonce sa revanche) ; les chapitres VIII à XV sont la suite, avec une seconde fin. Les niveaux de la revanche ont été trouvés en générant des milliers de grilles, puis gardés quand le solveur prouve que la solution la plus courte utilise vraiment la mécanique (sans elle, le niveau devient impossible). Les rêves et le défi du jour utilisent aussi la glace et les caisses, une fois rencontrées.
+Après le niveau 22, l'histoire se termine (Filou annonce sa revanche) ; les chapitres VIII à XXI sont la suite, avec une seconde fin après le château de Filou (XVI à XXI : ressorts, tapis roulants, gemmes, reflet, puis mélanges). Les niveaux de la revanche ont été trouvés en générant des milliers de grilles, puis gardés quand le solveur prouve que la solution la plus courte utilise vraiment la mécanique (sans elle, le niveau devient impossible). Les rêves et le défi du jour utilisent aussi la glace et les caisses, une fois rencontrées.
 
 ## Style
 

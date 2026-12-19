@@ -145,7 +145,9 @@ func stats() -> Dictionary:
 		"stars": total_stars(),
 		"all_stars": int(total_stars() >= levels.size() * 3),
 		"story": int(is_done(levels[Levels.story_end()].id)),
-		"revenge": int(is_done(levels[-1].id)),
+		"revenge": int(is_done("final_trick")),  # the last level of Filou's revenge, not of the game
+		"castle": int(is_done(levels[-1].id)),
+		"seen": skins_seen,
 		"secrets": secrets.size(),
 		"streak": best_streak,
 		"dreams": best_dreams,

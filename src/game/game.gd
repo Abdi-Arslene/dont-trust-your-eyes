@@ -22,12 +22,17 @@ const DEFAULT_SAY := {
 	"crumble": "Crac ! Le sol s'est effondré derrière toi ! Hi hi !",
 	"stuck": "Hi hi hi ! Tu es coincé pour toujours ! Il ne te reste plus qu'à sauter dans le trou...",
 	"fall": "Plouf ! On recommence !",
+	"treasure_locked": "Hi hi ! Il te manque des gemmes !",
+	"treasure_open": "Oh non ! La porte au trésor s'ouvre !",
+	"twin_bump": "Ton reflet te bloque le passage !",
+	"twin_fall": "Plouf ! Ton reflet est tombé ! Hi hi !",
 	"win": "Grrr... Tu as trouvé la sortie !",
 }
 ## How Filou reacts: he laughs when you fall for a trick, sulks when you win.
 const FILOU_MOODS := {
 	"painted_door": "laugh", "fall": "laugh", "cracked": "laugh", "arrow_blocked": "laugh", "locked": "laugh",
-	"crate_blocked": "laugh", "gate_closed": "laugh", "crumble": "laugh",
+	"crate_blocked": "laugh", "gate_closed": "laugh", "crumble": "laugh", "treasure_locked": "laugh", "twin_fall": "laugh",
+	"treasure_open": "surprised",
 	"fake_wall": "surprised", "chalk_open": "surprised", "gates_open": "surprised", "win": "grumpy",
 }
 const CHEERS := ["Bravo !", "Génial !", "Super !", "Trop fort !", "Bien joué !"]
@@ -39,11 +44,14 @@ const SOUNDS := {
 	"fall": "fall", "win": "win", "slide": "slide", "push": "push", "crate_fill": "drop", "crate_blocked": "bump",
 	"gate_closed": "blocked", "gates_open": "gate", "gates_shut": "gate_shut",
 	"pickup": "pickup", "drop": "drop", "unlock": "unlock", "crumble": "crumble", "toggle": "gate", "block": "bump",
+	"hop": "boing", "belt": "belt", "gem": "gem", "twin_gem": "gem", "treasure_open": "unlock", "treasure_locked": "blocked",
+	"twin_bump": "bump", "twin_fall": "fall",
 }
 const VIBRATIONS := {
 	"bump": 12, "cracked": 12, "painted_door": 40, "locked": 12, "arrow_blocked": 12, "chalk_open": 30, "fall": 120, "win": 60,
 	"push": 15, "crate_fill": 30, "crate_blocked": 12, "gate_closed": 12, "gates_open": 20,
 	"pickup": 20, "drop": 25, "unlock": 25, "crumble": 40, "toggle": 25, "block": 12,
+	"hop": 18, "gem": 20, "twin_gem": 20, "treasure_open": 40, "treasure_locked": 12, "twin_bump": 12, "twin_fall": 120,
 }
 const NARRATOR_HEIGHT := 240.0
 const FAILS_BEFORE_HELP := 3
@@ -282,7 +290,7 @@ func _on_swipe(dir: Vector2i) -> void:
 		if not reacted.has(event):  # a long slide is one sound, not one per cell
 			reacted[event] = true
 			_react(event)
-	if not "step" in events or "tint" in events or "portal" in events or "push" in events or "slide" in events or "toggle" in events:
+	if not "step" in events or ["tint", "portal", "push", "slide", "toggle", "hop", "belt", "twin_bump"].any(func(e): return e in events):
 		_swipe.stop_hold()  # holding the finger walks on, but never into a wall, a crate, ice or a new colour
 	if _board.stairs_signature() != stairs_before:
 		Sfx.play("turn", randf_range(0.9, 1.1))
@@ -293,12 +301,20 @@ func _react(event: String) -> void:
 	match event:
 		"step":
 			_view.step()
-		"bump", "cracked", "painted_door", "locked", "arrow_blocked", "crate_blocked", "gate_closed", "block":
+		"bump", "cracked", "painted_door", "locked", "arrow_blocked", "crate_blocked", "gate_closed", "block", "treasure_locked", "twin_bump":
 			_view.nudge(_board.facing)
 			if event == "painted_door":
 				Save.count("painted")
 		"slide":
 			_view.burst(_board.pos, Color(1, 1, 1, 0.9), 10, 1.2)
+		"hop":
+			_view.hop()
+		"gem":
+			_view.burst(_board.pos, BoardView.C_GEM, 18, 1.4)
+		"twin_gem":
+			_view.burst(_board.twin, BoardView.C_GEM, 18, 1.4)
+		"treasure_open":
+			_view.shake()
 		"toggle":
 			_view.burst(_board.pos, BoardView.C_BLOCKS.y if _board.switched else BoardView.C_BLOCKS.u, 18, 1.4)
 		"crumble":
@@ -328,8 +344,11 @@ func _react(event: String) -> void:
 		"portal":
 			_layout()  # the new room may be a completely different size
 			_view.burst(_board.pos, BoardView.C_HUT, 22, 1.6)
-		"fall":
-			_view.fall()
+		"fall", "twin_fall":
+			if event == "fall":
+				_view.fall()
+			else:
+				_view.twin_fall()
 			_fails += 1
 			Save.count("falls")
 			var alive := _lose_life()

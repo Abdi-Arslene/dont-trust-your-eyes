@@ -55,12 +55,12 @@ func _ready() -> void:
 		"Grrr... Tu as franchi ma dernière porte !",
 		"~Bon. Je n'ai jamais menti, de toute façon.",
 		score,
-		"Mais j'ai encore des farces : un lac gelé, des caisses, des boutons... Hi hi !",
+		"Mais j'ai encore des farces : un lac gelé, des ressorts, un reflet... Hi hi !",
 		"Et mes rêves sans fin t'attendent. Reviens jouer !",
 	]
 	if final:
 		lines = [
-			"Grrr... Même ma revanche n'a pas marché !",
+			"Grrr... Même mon château n'a pas marché !",
 			"~Je t'ai laissé gagner. Exprès.",
 			score,
 			"Mes vieux niveaux cachent encore des passages secrets... Hi hi !",

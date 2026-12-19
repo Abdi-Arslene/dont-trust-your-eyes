@@ -70,16 +70,17 @@ Le script produit `build/dont-trust-your-eyes.aab` : le préréglage « Android 
 > • Un lac gelé où l'on glisse, des caisses à pousser, des boutons qui ouvrent des grilles
 > • Un sol qui s'effondre derrière toi : attention aux impasses !
 > • Des interrupteurs qui font bouger les murs
+> • Des ressorts, des tapis roulants, des gemmes à ramasser… et ton propre reflet qui fait tout à l'envers !
 > • Et des murs… qui ne disent pas toujours la vérité
 >
-> 53 NIVEAUX D'AVENTURE
-> Une histoire en 15 chapitres, du plus facile au plus malin. Chaque niveau se joue en une ou deux minutes, et fait vraiment réfléchir.
+> 89 NIVEAUX D'AVENTURE
+> Une histoire en 21 chapitres, du plus facile au plus malin. Chaque niveau se joue en une ou deux minutes, et fait vraiment réfléchir.
 >
 > ENCORE PLUS DE JEU
 > • Défi du jour : un nouveau niveau chaque jour
 > • Rêves sans fin : des niveaux à l'infini, avec 3 cœurs
 > • Survie : chaque pas use ton énergie. Jusqu'où iras-tu ?
-> • 14 costumes rigolos à débloquer pour Pico
+> • 15 costumes rigolos à débloquer pour Pico
 >
 > FAIT POUR LES ENFANTS
 > • Pour les enfants à partir de 8 ans

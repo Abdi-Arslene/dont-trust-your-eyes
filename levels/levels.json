@@ -1584,7 +1584,7 @@
         "Bienvenue dans ma maison gelée ! Hi hi !",
         "Te revoilà !"
       ],
-      "win": "Grrr... Bon. Tu as gagné. Pour de vrai !"
+      "win": "Grrr... Bon. Tu as gagné. Mais j'ai encore plein d'inventions... Hi hi !"
     },
     "rooms": {
       "outside": [
@@ -1602,6 +1602,975 @@
         "Diigioi#",
         "#ii.i.##",
         "########"
+      ]
+    }
+  },
+  {
+    "id": "spring",
+    "chapter": "XVI. Les ressorts",
+    "title": "Boing !",
+    "par": 8,
+    "hints": [
+      "Marche sur le ressort : il te fait sauter par-dessus la case d'après.",
+      "Commence comme ça : 3 fois à droite, puis en bas."
+    ],
+    "say": {
+      "start": "~Mes ressorts sont tout mous. Ils ne servent à rien.",
+      "hop": [
+        "Boing ! Hé ! Reviens !",
+        ""
+      ],
+      "win": "Grrr... Tu rebondis trop bien !"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#@..j_.#",
+        "######.#",
+        "#D._j..#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "leapfrog",
+    "chapter": "XVI. Les ressorts",
+    "title": "Saute-mouton",
+    "par": 10,
+    "hints": [
+      "Un ressort saute par-dessus une case, pas deux. Regarde où tu vas atterrir !",
+      "Commence comme ça : en haut, 2 fois à droite, puis en bas."
+    ],
+    "say": {
+      "start": "Saute, saute, petit Pico ! Hi hi !",
+      "fall": "Plouf ! Tu as sauté trop loin ! Hi hi !",
+      "win": "Grrr... Tu as fini de sauter ?"
+    },
+    "rooms": {
+      "main": [
+        "#####D##",
+        "#...._.#",
+        "#......#",
+        "#...j..#",
+        "#jjj.o.#",
+        "#.@_...#",
+        "#..._..#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "low_wall",
+    "chapter": "XVI. Les ressorts",
+    "title": "Le coin",
+    "par": 13,
+    "hints": [
+      "Tu es enfermé dans un coin : seul un ressort peut te faire sortir.",
+      "Commence comme ça : 2 fois en bas, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "~Tu ne sortiras jamais de ce petit coin !",
+      "hop": [
+        "Quoi ?! Tu t'es envolé !",
+        ""
+      ],
+      "win": "Grrr... Mon coin était parfait."
+    },
+    "rooms": {
+      "main": [
+        "##D#####",
+        "#......#",
+        "#......#",
+        "##...j.#",
+        "#@#....#",
+        "#.._...#",
+        "#...j..#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "big_jump",
+    "chapter": "XVI. Les ressorts",
+    "title": "Le grand saut",
+    "par": 15,
+    "hints": [
+      "Une caisse peut boucher un trou. Un ressort, lui, saute par-dessus.",
+      "Commence comme ça : en bas, 2 fois à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "Attention où tu atterris ! Hi hi !",
+      "push": [
+        "Pourquoi tu pousses ma caisse ?",
+        ""
+      ],
+      "win": "Grrr... Atterrissage parfait."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#......#",
+        "#...j..#",
+        "#..._..#",
+        "#.jo..##",
+        "#....#@#",
+        "#_...j.#",
+        "#D######"
+      ]
+    }
+  },
+  {
+    "id": "spring_crate",
+    "chapter": "XVI. Les ressorts",
+    "title": "Ressorts farceurs",
+    "par": 20,
+    "hints": [
+      "Le trou devant la porte peut être bouché... par quelque chose de lourd.",
+      "Commence comme ça : 2 fois en bas, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "~La porte est tout près. C'est facile !",
+      "fall": "Plouf ! Raté ! Hi hi hi !",
+      "win": "Grrr... Mes ressorts t'aiment trop."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#...j..#",
+        "#.@....#",
+        "#.j....#",
+        "#......#",
+        "#...#o.#",
+        "#_..j.j#",
+        "#D######"
+      ]
+    }
+  },
+  {
+    "id": "trampoline",
+    "chapter": "XVI. Les ressorts",
+    "title": "Le trampoline",
+    "par": 20,
+    "hints": [
+      "Une caisse peut boucher le trou devant la porte. Mais il faut d'abord aller la chercher !",
+      "Commence comme ça : en bas, à droite, en bas, puis à droite."
+    ],
+    "say": {
+      "start": "Mon trampoline géant ! Tu vas adorer... tomber. Hi hi !",
+      "fall": "Plouf ! Encore !",
+      "win": "Grrr... Tu es un vrai acrobate."
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "#..@_...#",
+        "D_..j...#",
+        "#.......#",
+        "#....j.j#",
+        "#.#...o.#",
+        "#....._.#",
+        "#########"
+      ]
+    }
+  },
+  {
+    "id": "belt",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "Le tapis",
+    "par": 6,
+    "hints": [
+      "Un tapis roulant t'emporte jusqu'au bout, dans le sens de ses flèches.",
+      "Commence comme ça : 2 fois en bas, à droite, puis en haut."
+    ],
+    "say": {
+      "start": "~Le tapis du haut va t'emmener à la porte.",
+      "belt": [
+        "En voiture ! Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Tu as compris mes tapis."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#@.WWW.D",
+        "#.####.#",
+        "#.EEEE.#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "highway",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "L'autoroute",
+    "par": 10,
+    "hints": [
+      "Tu ne peux pas remonter un tapis : il te ramène toujours en arrière.",
+      "Commence comme ça : en bas, à gauche, puis 2 fois en haut."
+    ],
+    "say": {
+      "start": "Bienvenue sur mon autoroute ! Interdit de marcher à contre-sens !",
+      "win": "Grrr... Tu as trouvé la sortie de l'autoroute."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#..EE..D",
+        "#..EEE_#",
+        "#..EEE.#",
+        "#._@...#",
+        "#WW....#",
+        "#......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "belt_crate",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "Le tapis à caisses",
+    "par": 12,
+    "hints": [
+      "Regarde où chaque tapis t'emmène avant de monter dessus.",
+      "Commence comme ça : 2 fois à droite, en haut, puis à droite."
+    ],
+    "say": {
+      "start": "~Mes tapis transportent tout : les caisses aussi !",
+      "crate_blocked": "Trop lourd pour toi ! Hi hi !",
+      "win": "Grrr... Tu n'avais même pas besoin de ma caisse."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#.NEE..#",
+        "#@.....#",
+        "#...##.#",
+        "#.._...#",
+        "#..oS..#",
+        "#._.S..#",
+        "###D####"
+      ]
+    }
+  },
+  {
+    "id": "slippery_belt",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "Tapis piégé",
+    "par": 15,
+    "hints": [
+      "Un tapis peut te jeter dans un trou ! Regarde bien où il finit.",
+      "Commence comme ça : 2 fois en haut, à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "Mes tapis vont où ils veulent. Pas où tu veux ! Hi hi !",
+      "fall": "Plouf ! Le tapis t'a jeté dans le trou !",
+      "win": "Grrr... Tu as évité tous mes pièges."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#..N...#",
+        "#..N...#",
+        "#.._...#",
+        "#...WW.#",
+        "#EE.._.#",
+        "#...@_.D",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "return_sender",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "Retour à l'envoyeur",
+    "par": 20,
+    "hints": [
+      "La caisse peut boucher le trou devant la porte.",
+      "Commence comme ça : 3 fois en bas, puis à gauche."
+    ],
+    "say": {
+      "start": "~Ici, tous les tapis vont vers la porte.",
+      "belt": [
+        "Et hop ! Retour au début ! Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Tu as retourné mes tapis contre moi."
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "D_#..@..#",
+        "#.......#",
+        "#WWoWW..#",
+        "#.....#.#",
+        "#.......#",
+        "#..WWW..#",
+        "#########"
+      ]
+    }
+  },
+  {
+    "id": "factory",
+    "chapter": "XVII. Les tapis roulants",
+    "title": "La grande usine",
+    "par": 20,
+    "hints": [
+      "Les tapis qui descendent sont des murs quand on veut monter.",
+      "Commence comme ça : à gauche, 2 fois en bas, puis à droite."
+    ],
+    "say": {
+      "start": "Mon usine à tapis ! Personne n'en est jamais sorti ! Hi hi !",
+      "fall": "Plouf ! Au suivant !",
+      "win": "Grrr... Tu as fait grève dans mon usine."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#..@._.#",
+        "#.._#.S#",
+        "#..S..S#",
+        "#.oS..S#",
+        "#_.S...#",
+        "#..S_..#",
+        "#####D##"
+      ]
+    }
+  },
+  {
+    "id": "gems",
+    "chapter": "XVIII. Les gemmes",
+    "title": "Les gemmes",
+    "par": 12,
+    "hints": [
+      "La porte au trésor s'ouvre quand tu as ramassé toutes les gemmes.",
+      "Commence comme ça : 4 fois à droite."
+    ],
+    "say": {
+      "start": "~Cette porte s'ouvre toute seule.",
+      "gem": [
+        "Hé ! C'est ma gemme !",
+        ""
+      ],
+      "win": "Grrr... Toutes mes gemmes !"
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "#@.*..*.#",
+        "#.#####.#",
+        "#...*...#",
+        "####G####"
+      ]
+    }
+  },
+  {
+    "id": "fragile_gem",
+    "chapter": "XVIII. Les gemmes",
+    "title": "La gemme fragile",
+    "par": 14,
+    "hints": [
+      "Le sol fissuré ne tient qu'une fois : réfléchis bien avant de passer dessus.",
+      "Commence comme ça : à droite, 2 fois en bas, puis à gauche."
+    ],
+    "say": {
+      "start": "Une gemme sur du sol fissuré... Hi hi !",
+      "crumble": [
+        "Crac ! Tu ne pourras plus repasser par là !",
+        ""
+      ],
+      "win": "Grrr... Tu as tout ramassé."
+    },
+    "rooms": {
+      "main": [
+        "####G##",
+        "#._.*.#",
+        "#*.f@.#",
+        "#.**_.#",
+        "#.....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "gem_path",
+    "chapter": "XVIII. Les gemmes",
+    "title": "Le bon ordre",
+    "par": 18,
+    "hints": [
+      "Toutes les gemmes, et chaque fissure une seule fois : choisis bien l'ordre.",
+      "Commence comme ça : en bas, à droite, puis 2 fois en bas."
+    ],
+    "say": {
+      "start": "~Ramasse-les dans n'importe quel ordre. Ça marche toujours !",
+      "stuck": "Hi hi ! Il te manque une gemme, et le chemin est cassé !",
+      "win": "Grrr... Tu as trouvé le bon ordre."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#*f@..#",
+        "#._...#",
+        "#..#..#",
+        "#..f**#",
+        "###G###"
+      ]
+    }
+  },
+  {
+    "id": "gem_door",
+    "chapter": "XVIII. Les gemmes",
+    "title": "Juste devant la porte",
+    "par": 16,
+    "hints": [
+      "La fissure juste devant la porte : garde-la pour la fin !",
+      "Commence comme ça : 2 fois à gauche, puis 2 fois en haut."
+    ],
+    "say": {
+      "start": "La porte est juste là. Mais il te manque des gemmes ! Hi hi !",
+      "treasure_locked": "Pas encore ! Il te manque des gemmes !",
+      "win": "Grrr... Bien joué."
+    },
+    "rooms": {
+      "main": [
+        "###G###",
+        "#.*f*.#",
+        "#*.._.#",
+        "#.....#",
+        "#*.@..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "frozen_gems",
+    "chapter": "XVIII. Les gemmes",
+    "title": "Gemmes gelées",
+    "par": 20,
+    "hints": [
+      "Sur la glace, une gemme t'arrête comme le sol. Sers-t'en pour freiner !",
+      "Commence comme ça : à gauche, 2 fois en bas, puis à droite."
+    ],
+    "say": {
+      "start": "~Sur la glace, rien ne t'arrête. Même pas mes gemmes.",
+      "slide": [
+        "Wiiii ! Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Tu patines trop bien."
+    },
+    "rooms": {
+      "main": [
+        "#####G##",
+        "#*.#ii@#",
+        "#i.#.i##",
+        "#ii#iii#",
+        "#i*i##i#",
+        "#i*i.*i#",
+        "#.iiii##",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "crate_gems",
+    "chapter": "XVIII. Les gemmes",
+    "title": "Les caisses au trésor",
+    "par": 21,
+    "hints": [
+      "Pousse les caisses dans les trous pour aller chercher les gemmes.",
+      "Commence comme ça : 3 fois à gauche, puis en bas."
+    ],
+    "say": {
+      "start": "Mes gemmes sont bien gardées ! Hi hi !",
+      "crate_fill": [
+        "Hé ! Tu as bouché mon trou !",
+        ""
+      ],
+      "win": "Grrr... Mes caisses ne servent à rien."
+    },
+    "rooms": {
+      "main": [
+        "####G###",
+        "#...@o.#",
+        "#*.....#",
+        "#.o....#",
+        "#*._.*.#",
+        "#..._..#",
+        "#..*#..#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "twin",
+    "chapter": "XIX. Le reflet",
+    "title": "Le reflet",
+    "par": 5,
+    "hints": [
+      "Ton reflet bouge comme toi, mais la gauche et la droite sont inversées.",
+      "Commence comme ça : en bas, à droite, puis 2 fois en bas."
+    ],
+    "say": {
+      "start": "Regarde : ton reflet ! Il fait tout comme toi... ou presque. Hi hi !",
+      "gate_closed": "La grille est fermée. Ton reflet pourrait t'aider... s'il voulait !",
+      "gates_open": "Quoi ? Ton reflet a appuyé sur le bouton !",
+      "win": "Grrr... Vous faites une bonne équipe."
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "#.m..#@.#",
+        "#....#..#",
+        "#p...#.g#",
+        "#######D#"
+      ]
+    }
+  },
+  {
+    "id": "twin_button",
+    "chapter": "XIX. Le reflet",
+    "title": "Le bouton du reflet",
+    "par": 20,
+    "hints": [
+      "Le bouton est du côté de ton reflet. Amène-le dessus avant d'aller à la grille.",
+      "Commence comme ça : en haut, puis 3 fois à droite."
+    ],
+    "say": {
+      "start": "~Ton reflet ne t'aidera jamais. Il est de mon côté !",
+      "twin_fall": "Plouf ! Ton reflet est tombé ! Hi hi !",
+      "win": "Grrr... Traître de reflet."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#g...@#",
+        "#.###_#",
+        "#.p...D",
+        "#._##m#",
+        "#.....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "twin_gems",
+    "chapter": "XIX. Le reflet",
+    "title": "Attention, reflet !",
+    "par": 21,
+    "hints": [
+      "Ramasse les gemmes toi-même, sans faire tomber ton reflet dans un trou.",
+      "Commence comme ça : en bas, 2 fois à droite, puis en haut."
+    ],
+    "say": {
+      "start": "Trois gemmes, et plein de trous pour ton reflet. Hi hi !",
+      "twin_fall": "Plouf ! Ton reflet n'a pas regardé ! Hi hi !",
+      "win": "Grrr... Rends-moi mes gemmes !"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#..@#*#",
+        "#.....#",
+        "#_...*#",
+        "#._.__#",
+        "#..m.*#",
+        "####G##"
+      ]
+    }
+  },
+  {
+    "id": "twin_gate",
+    "chapter": "XIX. Le reflet",
+    "title": "Chacun son bouton",
+    "par": 22,
+    "hints": [
+      "Quand tu te cognes contre un mur, ton reflet, lui, peut encore bouger.",
+      "Commence comme ça : à gauche, à droite, puis 2 fois en haut."
+    ],
+    "say": {
+      "start": "~Ton reflet et toi, vous allez toujours dans le même sens.",
+      "win": "Grrr... Bien joué, tous les deux."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.....#",
+        "#.....#",
+        "#_._.p#",
+        "#@.#..#",
+        "#._m.gD",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "twin_holes",
+    "chapter": "XIX. Le reflet",
+    "title": "Le reflet gourmand",
+    "par": 23,
+    "hints": [
+      "Ton reflet peut ramasser une gemme pour toi. Mais il ne voit pas les trous !",
+      "Commence comme ça : 2 fois à droite, en bas, puis à gauche."
+    ],
+    "say": {
+      "start": "~Ton reflet déteste les gemmes.",
+      "twin_gem": [
+        "Hé ! Ton reflet m'a volé une gemme !",
+        ""
+      ],
+      "twin_fall": "Plouf ! Hi hi !",
+      "win": "Grrr... Ton reflet est plus malin que je pensais."
+    },
+    "rooms": {
+      "main": [
+        "##G####",
+        "#_.._@#",
+        "#..*.m#",
+        "#._#._#",
+        "#.....#",
+        "#**...#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "mirror",
+    "chapter": "XIX. Le reflet",
+    "title": "Le miroir",
+    "par": 26,
+    "hints": [
+      "Pour déplacer ton reflet sans bouger, cogne-toi contre un mur.",
+      "Commence comme ça : à gauche, en haut, à gauche, puis à droite."
+    ],
+    "say": {
+      "start": "~Ce niveau est tout petit. Il sera vite fini !",
+      "win": "Grrr... Tu as dompté mon miroir."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.....#",
+        "#.p..##",
+        "#...#.D",
+        "#g._..#",
+        "#.@m.##",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "crack_twin",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Le reflet fragile",
+    "par": 15,
+    "hints": [
+      "Ton reflet ne marche pas sur le sol fissuré. Toi, oui, mais une seule fois !",
+      "Commence comme ça : à droite, en haut, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "Du sol fissuré et un reflet... Ça va mal finir ! Hi hi !",
+      "win": "Grrr... Ni le sol, ni le reflet ne t'ont arrêté."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#......#",
+        "#.....f#",
+        "#..@.#.#",
+        "#..._fm#",
+        "#...#f.#",
+        "#....#.#",
+        "######D#"
+      ]
+    }
+  },
+  {
+    "id": "spring_gems",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Gemmes volantes",
+    "par": 21,
+    "hints": [
+      "Les ressorts t'emmènent vers des gemmes que tu ne peux pas atteindre à pied.",
+      "Commence comme ça : 2 fois à gauche, en bas, puis à gauche."
+    ],
+    "say": {
+      "start": "~Toutes les gemmes sont faciles à attraper.",
+      "win": "Grrr... Tu voles mieux qu'un oiseau."
+    },
+    "rooms": {
+      "main": [
+        "#G#####",
+        "#.j*..#",
+        "##..@##",
+        "#*._#*#",
+        "#.j...#",
+        "#.._.*#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "twin_springs",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Le reflet ne saute pas",
+    "par": 18,
+    "hints": [
+      "Quand tu sautes, ton reflet ne fait qu'un seul pas !",
+      "Commence comme ça : en bas, puis 3 fois à gauche."
+    ],
+    "say": {
+      "start": "Toi tu sautes, ton reflet marche. Hi hi !",
+      "win": "Grrr... Vous êtes arrivés tous les deux ?"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#.m...@#",
+        "##....##",
+        "#.#_.###",
+        "#..j._##",
+        "#j.j_._#",
+        "#._....D",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "belt_gems",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Le tapis aux trésors",
+    "par": 19,
+    "hints": [
+      "Le tapis va dans un seul sens. Ramasse d'abord les gemmes qu'il ne te laissera plus atteindre.",
+      "Commence comme ça : en bas, 2 fois à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "~Prends ton temps, les gemmes ne s'envolent pas.",
+      "win": "Grrr... Mon tapis aux trésors est vide !"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.*EE.#",
+        "#.#@..#",
+        "#*.._*#",
+        "#*...##",
+        "#S....#",
+        "##G####"
+      ]
+    }
+  },
+  {
+    "id": "switch_gems",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Gemmes à bascule",
+    "par": 22,
+    "hints": [
+      "Certaines gemmes sont derrière les blocs jaunes, d'autres derrière les violets.",
+      "Commence comme ça : en bas, puis 3 fois à droite."
+    ],
+    "say": {
+      "start": "Jaune ou violet ? Hi hi !",
+      "toggle": [
+        "Tout a changé ! Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Tu as tout pris."
+    },
+    "rooms": {
+      "main": [
+        "###G###",
+        "#.@y..#",
+        "#.uu..#",
+        "#.y*#*#",
+        "#.y.*##",
+        "#.su..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "twin_crate",
+    "chapter": "XX. Les inventions de Filou",
+    "title": "Le reflet et la caisse",
+    "par": 20,
+    "hints": [
+      "Ton reflet ne pousse pas les caisses, mais une caisse l'arrête.",
+      "Commence comme ça : en haut, à droite, en haut, puis à droite."
+    ],
+    "say": {
+      "start": "~Ton reflet est très fort. Il pousse les caisses !",
+      "win": "Grrr... Tu as tout compris."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "Dg_...#",
+        "#.._.o#",
+        "#.#..m#",
+        "#.#@#p#",
+        "#._o..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "castle_gate",
+    "chapter": "XXI. Le château de Filou",
+    "title": "La porte du château",
+    "par": 28,
+    "hints": [
+      "Une caisse peut boucher un trou. Ton reflet, lui, ne doit pas y tomber.",
+      "Commence comme ça : en haut, 2 fois à droite, puis en haut."
+    ],
+    "say": {
+      "start": "Bienvenue dans mon château ! Tu n'en sortiras jamais ! Hi hi !",
+      "win": "Grrr... Tu as passé la porte du château."
+    },
+    "rooms": {
+      "main": [
+        "######D#",
+        "#.#.._.#",
+        "#og...##",
+        "#._m...#",
+        "#.#o...#",
+        "#.@..p.#",
+        "#....#.#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "ballroom",
+    "chapter": "XXI. Le château de Filou",
+    "title": "La salle de bal gelée",
+    "par": 21,
+    "hints": [
+      "Sur la glace, chaque gemme est un arrêt. Une fois prise, la case reste là pour freiner.",
+      "Commence comme ça : à gauche, en bas, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Ma salle de bal ! On y glisse, on y danse... et on y reste ! Hi hi !",
+      "win": "Grrr... Tu danses bien sur la glace."
+    },
+    "rooms": {
+      "main": [
+        "######G#",
+        "#ii*#i@#",
+        "#ii.*i##",
+        "#i#ii#i#",
+        "##*ii.i#",
+        "#i.#.ii#",
+        "#i*.ii##",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "kitchen",
+    "chapter": "XXI. Le château de Filou",
+    "title": "Les cuisines",
+    "par": 27,
+    "hints": [
+      "Les tapis te ramènent en arrière. La caisse peut t'aider à les éviter.",
+      "Commence comme ça : 4 fois à droite."
+    ],
+    "say": {
+      "start": "~Mes cuisines sont toutes simples.",
+      "fall": "Plouf ! Dans la soupe ! Hi hi !",
+      "win": "Grrr... Tu as traversé mes cuisines."
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "#....NN.#",
+        "#@...NN.#",
+        "#.._#...#",
+        "##...o..#",
+        "#.__..#.#",
+        "D...EEEE#",
+        "#########"
+      ]
+    }
+  },
+  {
+    "id": "towers",
+    "chapter": "XXI. Le château de Filou",
+    "title": "Les tours",
+    "par": 30,
+    "hints": [
+      "Ton reflet doit appuyer sur le bouton. Toi, tu dois basculer les blocs.",
+      "Commence comme ça : 2 fois à droite, en bas, puis à gauche."
+    ],
+    "say": {
+      "start": "Mes tours jaunes et violettes ! Hi hi !",
+      "win": "Grrr... Tu as grimpé dans mes tours."
+    },
+    "rooms": {
+      "main": [
+        "#########",
+        "#us#..g.#",
+        "#..y....#",
+        "#._y.y..#",
+        "#..#._..#",
+        "#m._u@..#",
+        "#...p..yD",
+        "#########"
+      ]
+    }
+  },
+  {
+    "id": "workshop",
+    "chapter": "XXI. Le château de Filou",
+    "title": "L'atelier",
+    "par": 24,
+    "hints": [
+      "Ton reflet ne marche pas sur les tapis : pour lui, ce sont des murs.",
+      "Commence comme ça : à gauche, en bas, à gauche, puis en bas."
+    ],
+    "say": {
+      "start": "~Ton reflet adore les tapis roulants.",
+      "win": "Grrr... Tu as pillé mon atelier."
+    },
+    "rooms": {
+      "main": [
+        "#D#######",
+        "#......_#",
+        "#..#_.pm#",
+        "#_W..__.#",
+        "#..E#.@.#",
+        "#WW...###",
+        "#.g..####",
+        "#########"
+      ]
+    }
+  },
+  {
+    "id": "treasure_room",
+    "chapter": "XXI. Le château de Filou",
+    "title": "Le trésor de Filou",
+    "par": 28,
+    "hints": [
+      "Il faut toutes les gemmes, et ton reflet doit tenir la grille ouverte.",
+      "Commence comme ça : à gauche, en bas, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Mon trésor ! Ma toute dernière farce ! Personne n'y touche !",
+      "treasure_open": "Non ! Pas mon trésor !",
+      "win": "Grrr... Tu as gagné. Mon château, mon trésor, tout ! Bravo, Pico."
+    },
+    "rooms": {
+      "main": [
+        "#######G#",
+        "#.....#m#",
+        "#.#.*#.@#",
+        "#.*#....#",
+        "##g_...p#",
+        "#...#_*.#",
+        "#.*._..##",
+        "#.......#",
+        "#########"
       ]
     }
   }

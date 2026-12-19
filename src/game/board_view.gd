@@ -22,6 +22,11 @@ const C_BUTTON := Color("ef476f")
 const C_GATE := Color("4a5568")
 const C_BLOCKS := {"y": Color("ffc93c"), "u": Color("9b5de5")}
 const PAINT_COLORS := {"w": Color("ffffff"), "r": Color("ef233c"), "b": Color("3a86ff")}
+const C_SPRING := Color("ff5d8f")
+const C_BELT := Color("5c677d")
+const C_GEM := Color("3ad1e8")
+const C_TREASURE := Color("b388ff")
+const C_TWIN := Color("8fe3ff")
 
 var board: Board
 var tile := 64.0
@@ -46,6 +51,9 @@ var _sinking: Array = []  # crates going down into a hole: {p (px), cell, t}
 var _gates := 0.0  # 0 closed .. 1 open, eased
 var _boxes := {}  # rounded boxes for the current tile size (made once, not every frame)
 var _hint_swipe := Vector2i.ZERO
+var _hop := 0.0  # 1 when a spring throws Pico, eased to 0: he flies in an arc
+var _twin_px := Vector2.ZERO
+var _twin_fall := 0.0
 
 
 ## Centers the current room inside `area` with the biggest tiles that fit.
@@ -54,6 +62,7 @@ func fit(area: Rect2) -> void:
 	tile = floorf(minf(minf(area.size.x / cells.x, area.size.y / cells.y), 110.0))
 	position = (area.position + (area.size - cells * tile) / 2.0).round()
 	_player_px = _cell_center(board.pos)
+	_twin_px = _cell_center(board.twin)
 	_crate_px.clear()
 	_boxes = {
 		"shadow": Look.box(Look.SHADOW, int(tile * 0.3), false),
@@ -75,6 +84,9 @@ func reset() -> void:
 	_fall = 0.0
 	_won = 0.0
 	_squash = 0.0
+	_hop = 0.0
+	_twin_fall = 0.0
+	_twin_px = _cell_center(board.twin)
 	_mood = "idle"
 	clear_hint()
 
@@ -111,6 +123,19 @@ func shake() -> void:
 
 func fall() -> void:
 	_fall = 0.01
+	set_mood("fall", 2.0)
+	shake()
+
+
+## A spring threw Pico: he flies over the cell in between.
+func hop() -> void:
+	_hop = 1.0
+	_squash = 1.0
+
+
+## The reflection fell into a hole.
+func twin_fall() -> void:
+	_twin_fall = 0.01
 	set_mood("fall", 2.0)
 	shake()
 
@@ -160,7 +185,12 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	var target := _cell_center(board.pos)
-	_player_px = _player_px.lerp(target, minf(1.0, delta * 18.0))
+	_player_px = _player_px.lerp(target, minf(1.0, delta * (11.0 if _hop > 0.0 else 18.0)))
+	_hop = maxf(0.0, _hop - delta * 3.2)
+	if board.has_twin():
+		_twin_px = _twin_px.lerp(_cell_center(board.twin), minf(1.0, delta * 18.0))
+		if _twin_fall > 0.0:
+			_twin_fall = minf(1.0, _twin_fall + delta * 1.4)
 	if _player_px.distance_to(target) < 0.5:
 		_player_px = target
 	_squash = move_toward(_squash, 0.0, delta * 6.0)
@@ -250,6 +280,8 @@ func _draw() -> void:
 	for p in _particles:
 		var k: float = p.life / p.max
 		draw_circle(p.p, p.size * (0.5 + k), Color(p.color, p.color.a * k))
+	if board.twin_here() and (not dark or lit.has(board.twin)):
+		_draw_twin(offset)
 	_draw_player(offset)
 	_draw_hints()
 	draw_set_transform(Vector2.ZERO)
@@ -272,12 +304,26 @@ func _draw_player(offset: Vector2) -> void:
 	if size <= 0.01:
 		return
 	var hop := -absf(sin(_time * 9.0)) * tile * 0.22 if _won > 0.0 else 0.0  # happy jumps at the door
+	hop -= sin(_hop * PI) * tile * 0.55  # thrown by a spring
 	var squash := Vector2(1.0 + 0.18 * _squash, 1.0 - 0.14 * _squash) * size
 	var xf := Transform2D(_fall * 7.0, squash, 0.0, _player_px + offset + Vector2(0, hop))
 	draw_set_transform_matrix(xf)
 	if dark:
 		draw_circle(Vector2.ZERO, tile * 0.95, Color(Look.GOLD, 0.08), true, -1.0, true)
 	Skins.draw_hero(self, Vector2.ZERO, tile * 0.4, Vector2(board.facing), skin, _time, _mood)
+	draw_set_transform(offset)
+
+
+## Pico's reflection: see-through, with a cold glow, looking the mirrored way.
+func _draw_twin(offset: Vector2) -> void:
+	var size := 1.0 - _twin_fall
+	if size <= 0.01:
+		return
+	var c := _twin_px + offset
+	draw_circle(c + Vector2(0, tile * 0.3), tile * 0.3, Color(C_TWIN, 0.25), true, -1.0, true)
+	draw_set_transform_matrix(Transform2D(_twin_fall * 7.0, Vector2(size, size), 0.0, c))
+	draw_circle(Vector2.ZERO, tile * 0.46, Color(C_TWIN, 0.18 + 0.08 * sin(_time * 3.0)), true, -1.0, true)
+	Skins.draw_hero(self, Vector2.ZERO, tile * 0.4, Vector2(board.twin_facing), skin, _time + 1.3, "idle", 0.5)
 	draw_set_transform(offset)
 
 
@@ -323,6 +369,21 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 		Board.CHALK_DOOR:
 			_draw_wall(r)
 			_draw_chalk(r)
+		Board.TREASURE:
+			_draw_wall(r)
+			var left := board.gems_left()
+			if left == 0:  # open: a real door, glowing
+				var glow := 0.5 + 0.5 * sin(_time * 2.6)
+				draw_circle(r.get_center(), tile * (0.42 + 0.05 * glow), Color(C_DOOR, 0.18 + 0.12 * glow), true, -1.0, true)
+				_draw_door(r, C_DOOR)
+			else:
+				_draw_door(r, C_TREASURE)
+				_draw_gem(r.get_center() + Vector2(0, tile * 0.04), tile * 0.17)
+				var badge := r.position + r.size * Vector2(0.8, 0.22)  # how many gems are still missing
+				draw_circle(badge, tile * 0.19, C_INK, true, -1.0, true)
+				draw_circle(badge, tile * 0.16, Color.WHITE, true, -1.0, true)
+				var font_size := int(tile * 0.26)
+				draw_string(Look.font(700), badge + Vector2(-tile * 0.2, font_size * 0.36), str(left), HORIZONTAL_ALIGNMENT_CENTER, tile * 0.4, font_size, C_INK)
 		Board.ICE:
 			draw_rect(r, C_ICE[(p.x + p.y) % 2])
 			for streak in [[Vector2(0.18, 0.3), Vector2(0.42, 0.18)], [Vector2(0.5, 0.78), Vector2(0.82, 0.6)]]:
@@ -360,6 +421,14 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 				_draw_puddle(r, PAINT_COLORS[ch], ch == "w")
 			elif ch.is_valid_int():
 				_draw_hut(r)
+			elif ch == Board.SPRING:
+				_draw_spring(r)
+			elif Board.BELTS.has(ch):
+				_draw_belt(r, Board.BELTS[ch])
+			elif ch == Board.GEM:
+				var bob := sin(_time * 3.0 + p.x * 0.7 + p.y) * tile * 0.05
+				draw_circle(r.get_center(), tile * 0.3, Color(C_GEM, 0.22), true, -1.0, true)
+				_draw_gem(r.get_center() + Vector2(0, bob), tile * 0.24)
 
 
 func _draw_wall(r: Rect2) -> void:
@@ -479,6 +548,47 @@ func _draw_puddle(r: Rect2, paint: Color, white: bool) -> void:
 	for b in blobs:
 		draw_circle(c + b[0] * tile, tile * b[1], paint, true, -1.0, true)
 	Skins.ellipse(self, c + Vector2(-0.1, -0.08) * tile, Vector2(tile * 0.09, tile * 0.05), Color(1, 1, 1, 0.6))
+
+
+## A pink pad on a zigzag coil, bouncing gently.
+func _draw_spring(r: Rect2) -> void:
+	var c := r.get_center()
+	var squeeze := 0.06 * sin(_time * 5.0)
+	draw_circle(c + Vector2(0, tile * 0.28), tile * 0.26, Color(C_INK, 0.12), true, -1.0, true)
+	var coil := PackedVector2Array()
+	var bottom := tile * 0.3
+	var top := -tile * (0.12 + squeeze)
+	for i in 7:
+		var k := float(i) / 6.0
+		coil.append(c + Vector2((tile * 0.16) * (1 if i % 2 == 0 else -1), lerpf(bottom, top, k)))
+	draw_polyline(coil, Color("8d99ae"), tile * 0.06, true)
+	var pad := Rect2(c + Vector2(-tile * 0.3, top - tile * 0.14), Vector2(tile * 0.6, tile * 0.16))
+	draw_rect(pad.grow(tile * 0.02), C_SPRING.darkened(0.3))
+	draw_rect(pad, C_SPRING)
+	draw_rect(Rect2(pad.position + Vector2(tile * 0.06, tile * 0.03), Vector2(tile * 0.18, tile * 0.04)), Color(1, 1, 1, 0.6))
+
+
+## A grey belt with chevrons rolling the way it carries.
+func _draw_belt(r: Rect2, dir: Vector2i) -> void:
+	var inner := r.grow(-tile * 0.06)
+	draw_rect(inner, C_BELT)
+	var d := Vector2(dir)
+	var side := d.orthogonal()
+	var c := r.get_center()
+	var roll := fmod(_time * 0.9, 1.0)
+	for k in 2:
+		var along := (fmod(roll + k * 0.5, 1.0) - 0.5) * tile * 0.8
+		var tip := c + d * (along + tile * 0.1)
+		var fade := 1.0 - absf(along) / (tile * 0.4)
+		draw_polyline(PackedVector2Array([tip - d * tile * 0.16 + side * tile * 0.22, tip, tip - d * tile * 0.16 - side * tile * 0.22]), Color(1, 1, 1, 0.35 + 0.5 * fade), tile * 0.08, true)
+
+
+## A cut gem: a diamond with a light facet.
+func _draw_gem(c: Vector2, s: float) -> void:
+	var outline := PackedVector2Array([c + Vector2(0, -s), c + Vector2(s * 0.85, -s * 0.2), c + Vector2(0, s), c + Vector2(-s * 0.85, -s * 0.2)])
+	draw_colored_polygon(outline, C_GEM.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.8), c + Vector2(s * 0.62, -s * 0.18), c + Vector2(0, s * 0.55), c + Vector2(-s * 0.62, -s * 0.18)]), C_GEM)
+	draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.05, -s * 0.7), c + Vector2(s * 0.3, -s * 0.22), c + Vector2(-s * 0.35, -s * 0.22)]), Color(1, 1, 1, 0.7))
 
 
 func _draw_hut(r: Rect2) -> void:

@@ -17,6 +17,7 @@ const ALL := [
 	{"id": "ninja", "name": "Ninja", "goal": "20 rêves d'affilée", "stat": "dreams", "need": 20, "body": Color("33334d"), "hat": "headband"},
 	{"id": "mover", "name": "Déménageur", "goal": "Pousser 40 caisses", "stat": "pushes", "need": 40, "body": Color("e0a96d"), "hat": "hardhat"},
 	{"id": "eskimo", "name": "Esquimau", "goal": "Finir la revanche de Filou", "stat": "revenge", "need": 1, "body": Color("bde0fe"), "hat": "earmuffs"},
+	{"id": "acrobat", "name": "Acrobate", "goal": "Finir le château de Filou", "stat": "castle", "need": 1, "body": Color("ff9f1c"), "hat": "propeller"},
 	{"id": "rainbow", "name": "Arc-en-ciel", "goal": "Toutes les étoiles", "stat": "all_stars", "need": 1, "body": Color("ffffff"), "hat": "star"},
 ]
 const C_INK := Color("2b2d42")
@@ -29,8 +30,9 @@ static func get_skin(id: String) -> Dictionary:
 	return ALL[0]
 
 
+## Once earned, a costume stays (`seen`), even if new levels raise a goal like "every star".
 static func is_unlocked(skin: Dictionary, stats: Dictionary) -> bool:
-	return skin.stat == "" or stats.get(skin.stat, 0) >= skin.need
+	return skin.stat == "" or stats.get(skin.stat, 0) >= skin.need or stats.get("seen", {}).has(skin.id)
 
 
 ## "12 / 30" for goals that count something, "" for one-time goals.
@@ -156,6 +158,16 @@ static func _draw_hat(ci: CanvasItem, c: Vector2, s: float, hat: String, t: floa
 			ci.draw_colored_polygon(dome, a.call(Color("ffb703")))
 			ci.draw_rect(Rect2(top + Vector2(-s * 0.72, s * 0.12), Vector2(s * 1.44, s * 0.14)), a.call(Color("fb8500")))
 			ci.draw_rect(Rect2(top + Vector2(-s * 0.06, -s * 0.28), Vector2(s * 0.12, s * 0.44)), a.call(Color("fb8500")))
+		"propeller":  # a beanie with a spinning propeller
+			var dome := PackedVector2Array()
+			for k in 17:
+				dome.append(top + Vector2(0, s * 0.2) + Vector2.from_angle(PI + PI * k / 16.0) * Vector2(s * 0.55, s * 0.45))
+			ci.draw_colored_polygon(dome, a.call(Color("3a86ff")))
+			ci.draw_rect(Rect2(top + Vector2(-s * 0.55, s * 0.08), Vector2(s * 1.1, s * 0.12)), a.call(Color("ef476f")))
+			ci.draw_line(top + Vector2(0, -s * 0.22), top + Vector2(0, -s * 0.42), a.call(Color("5c677d")), s * 0.06, true)
+			var spin := cos(t * 12.0)
+			for side in [-1, 1]:
+				ellipse(ci, top + Vector2(side * s * 0.24 * spin, -s * 0.44), Vector2(s * 0.26 * absf(spin) + s * 0.03, s * 0.07), a.call(Color("ffd166") if side < 0 else Color("06d6a0")))
 		"earmuffs":
 			ci.draw_arc(c + Vector2(0, -s * 0.1), s * 0.95, PI * 1.08, PI * 1.92, 20, a.call(Color("8d99ae")), s * 0.1, true)
 			for side in [-1, 1]:
