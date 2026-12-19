@@ -3,6 +3,7 @@ extends Control
 ## the endless run in progress and the "new eye" banner.
 
 const DAILY_DEPTH := 5  # how hard the daily challenge is, on the dream scale
+const MAX_MENU_WIDTH := 980.0  # menus stay a phone-like column on tablets and in landscape
 
 var _screen: Control
 var _fade := ColorRect.new()
@@ -24,6 +25,7 @@ func _ready() -> void:
 	layer.add_child(_fade)
 	layer.add_child(_toast)
 	Save.skin_unlocked.connect(_toast.show_skin)
+	resized.connect(_fit_screen)
 	_show_menu()
 	Save.check_unlocks.call_deferred()  # eyes earned before this version existed
 
@@ -169,6 +171,19 @@ func _replace(screen: Control) -> void:
 		_screen.queue_free()
 	_screen = screen
 	add_child(screen)
+	_fit_screen()
+
+
+## The game uses the whole screen for its board; the other screens are kept to a
+## centered column so that buttons do not stretch across a tablet or a phone on its side.
+func _fit_screen() -> void:
+	if _screen == null or _screen is Game:
+		return
+	var half := minf(size.x, MAX_MENU_WIDTH) / 2.0
+	_screen.anchor_left = 0.5
+	_screen.anchor_right = 0.5
+	_screen.offset_left = -half
+	_screen.offset_right = half
 
 
 func _end_swap() -> void:

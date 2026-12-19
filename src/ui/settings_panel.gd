@@ -7,6 +7,7 @@ const SETTINGS := [["sound", "Son"], ["music", "Musique"], ["haptics", "Vibratio
 
 
 func _ready() -> void:
+	top_level = true  # covers the whole screen, not only the menu's column
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(0.1, 0.05, 0.25, 0.45)
