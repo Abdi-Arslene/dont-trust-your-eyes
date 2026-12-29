@@ -36,6 +36,9 @@ Le jeu ne fait pas que des puzzles : il apprend à l'enfant à **repérer les me
 | (le château) | **Les tapis roulants.** Ils emportent Pico jusqu'à leur bout ; impossible de les remonter. Ils peuvent jeter dans un trou. | `N E S W` |
 | (le château) | **Gemmes et porte au trésor.** La porte ne s'ouvre qu'avec toutes les gemmes : il faut tout visiter, souvent sur du sol fissuré (dans quel ordre ?) ou sur la glace (une gemme freine). | `*` `G` |
 | (le château) | **Le reflet.** Un double de Pico, gauche et droite inversées. Il appuie sur les boutons et ramasse des gemmes, mais tombe dans les trous. Se cogner contre un mur permet de le déplacer seul. | `m` |
+| (le grand final) | **La potion.** Marcher dessus rapetisse Pico, une deuxième fois le fait regrandir. Minuscule, il passe dans les trous de souris et ne casse pas le sol fissuré, mais il ne peut ni pousser une caisse ni enfoncer un bouton. | `q` `h` |
+| Ne regarde pas ! | **La porte timide.** Si le regard de Pico arrive sur elle à la fin d'une action, elle s'enfuit vers sa cachette suivante (toujours dans le sens des aiguilles d'une montre). Il faut arriver à côté d'elle en regardant ailleurs, puis tourner et entrer. | `T` |
+| Ne tourne pas le dos ! | **Les moutons de poussière.** Après chaque action, ceux que Pico ne regarde pas font un pas vers lui. Le toucher = éternuement, on recommence. Ils ne marchent que sur le sol simple, appuient sur les boutons, et s'arrêtent devant les trous, les caisses et la glace. Dans le noir, on voit leurs yeux. | `z` |
 | (la revanche) | **Boutons et grilles.** Les grilles s'ouvrent tant que tous les boutons de la pièce sont appuyés, par Pico ou par une caisse. On entre dans une grille ouverte, et on en ressort même fermée. | `p` `g` |
 
 Règle commune : **une action = un tic du monde** (pas, choc, objet posé ou porte ouverte).
@@ -53,13 +56,15 @@ Règle commune : **une action = un tic du monde** (pas, choc, objet posé ou por
 2. **Le chemin** : depuis la situation *actuelle*, une flèche rose et un doigt animé montrent le prochain glissement. Chaque appui donne le coup suivant.
 3. **Aide proactive** : après 3 échecs, l'ampoule clignote et le jeu la propose.
 4. Utiliser le chemin plafonne le niveau à 2 étoiles. Les rêves se jouent sans ampoule.
-5. **Tutoriel** du niveau 1 : la flèche et le doigt montrent le premier geste.
+5. **Annuler** : la flèche en haut revient un coup en arrière, autant de fois qu'on veut, même après une chute ou un « recommencer » par erreur. Les pas annulés ne comptent pas. Absent des rêves et de la survie.
+6. **Passer un niveau** : on peut laisser jusqu'à 2 niveaux non finis derrière soi (sauf les 8 premiers et la révélation). Après 6 échecs, le jeu le dit.
+7. **Tutoriel** du niveau 1 : la flèche et le doigt montrent le premier geste.
 
 ## Score
 
 - On compte les **pas** (pas, chocs, objets posés, portes ouvertes). L'**objectif** affiché laisse de la marge : solution parfaite + 20 % (au moins +2).
-- **Étoiles** : 3 dans l'objectif, 2 jusqu'au double de la solution parfaite, 1 sinon. Total au menu (159).
-- **Secrets** : 4 niveaux cachent un raccourci par un faux mur ; faire moins que la solution parfaite le révèle.
+- **Étoiles** : 3 dans l'objectif, 2 jusqu'au double de la solution parfaite, 1 sinon. Total au menu (3 par niveau).
+- **Secrets** : 8 niveaux cachent un raccourci par un faux mur ; faire moins que la solution parfaite le révèle.
 
 ## Après l'histoire : de quoi revenir chaque jour
 
@@ -70,11 +75,15 @@ Les trois modes s'ouvrent après le niveau 6, quand l'enfant connaît portes et 
 - **Survie** : des niveaux générés à l'infini, avec une **jauge d'énergie** qui passe d'un niveau à l'autre. Chaque action (pas, choc, objet posé) coûte 1, une chute coûte 3. Chaque nouveau niveau rend de quoi faire son chemin parfait, plus une marge : 6 au début, puis de moins en moins (jusqu'à 1). Les pas gaspillés s'accumulent : jauge vide avant la porte = partie perdue. Au plus 15 points d'énergie sont gardés d'un niveau à l'autre (pas de réserve infinie). Recommencer un niveau est gratuit, mais l'énergie dépensée ne revient pas. Filou prévient quand il reste 5 points, et la jauge clignote en rouge. Pas d'ampoule. Record au menu. Réglages dans `src/game/dream_run.gd`.
 - **Le générateur** (`src/core/generator.gd`) : labyrinthe + boucles, sortie au plus loin, puis mécaniques posées *sur le chemin évident* (flaques, escaliers, trous et planche à aller chercher, craie ou clé, glace, caisses, portes dessinées en leurre, noir). Il n'utilise **que ce que l'enfant a déjà rencontré**. Le solveur prouve chaque niveau ; un niveau qui contourne ses mécaniques est rejeté. Le rêve suivant se prépare pendant qu'on joue.
 
+## L'atelier
+
+Ouvert après le niveau 6. L'enfant dessine ses propres niveaux (8 × 9 cases, 12 au maximum) avec les cases qu'il a déjà rencontrées. Après chaque changement, le solveur dit en fond si on peut sortir et en combien de pas ; un niveau impossible ne peut pas être essayé. Les noms sont tirés au sort (pas de clavier), et tout reste sur l'appareil : aucun partage en ligne, donc rien à modérer.
+
 ## Costumes
 
-15 costumes pour Pico (couleur + chapeau : casquette, oreilles de chat, couronne, chapeau de magicien, bonnet de nuit, bandeau de ninja, casque de chantier, cache-oreilles…), chacun débloqué par un objectif : étoiles, chutes (« Fantôme »), portes dessinées crues (« Bouffon »), passage secret (« Robot »), séries du défi, rêves d'affilée, histoire finie, caisses poussées (« Déménageur »), revanche finie (« Esquimau »), château fini (« Acrobate », bonnet à hélice), toutes les étoiles. Un costume gagné reste gagné, même quand de nouveaux niveaux ajoutent des étoiles. Les échecs rapportent aussi quelque chose. Un bandeau « Nouveau costume ! » apparaît au moment où l'objectif est atteint.
+19 costumes pour Pico (couleur + chapeau : casquette, oreilles de chat, couronne, chapeau de magicien, bonnet de nuit, bandeau de ninja, casque de chantier, cache-oreilles…), chacun débloqué par un objectif : étoiles, chutes (« Fantôme »), portes dessinées crues (« Bouffon »), passage secret (« Robot »), séries du défi, rêves d'affilée, histoire finie, caisses poussées (« Déménageur »), revanche finie (« Esquimau »), château fini (« Acrobate », bonnet à hélice), potions bues (« Savant fou »), moutons de poussière finis (« Berger »), niveau créé et réussi (« Artiste »), aventure finie (« Petit Filou »), toutes les étoiles. Un costume gagné reste gagné, même quand de nouveaux niveaux ajoutent des étoiles. Les échecs rapportent aussi quelque chose. Un bandeau « Nouveau costume ! » apparaît au moment où l'objectif est atteint.
 
-## Progression (89 niveaux)
+## Progression (131 niveaux)
 
 | # | Acte | Titre | Apprend |
 |---|---|---|---|
@@ -166,10 +175,54 @@ Les trois modes s'ouvrent après le niveau 6, quand l'enfant connaît portes et 
 | 86 |  | Les cuisines | Tapis + caisse, version longue |
 | 87 |  | Les tours | Reflet + blocs + grille |
 | 88 |  | L'atelier | Le reflet ne marche pas sur les tapis |
-| 89 |  | Le trésor de Filou | Tout le château, puis la dernière fin |
+| 89 |  | Le trésor de Filou | Tout le château |
+| 90 | XXII. Les potions | Toute petite | La potion rapetisse, on passe dans les trous de souris |
+| 91 |  | Trop léger | Minuscule, on est trop léger pour un bouton |
+| 92 |  | Petit, grand, petit | Reboire fait regrandir |
+| 93 |  | Deux potions | Une potion de chaque côté |
+| 94 |  | Costaud d'abord | Pousser d'abord, boire ensuite |
+| 95 |  | La cave aux potions | Grand pour la caisse, petit pour sortir (secret) |
+| 96 | XXIII. Les portes timides | La porte timide | La porte s'enfuit quand on la regarde |
+| 97 |  | Cache-cache | La faire fuir exprès |
+| 98 |  | Haut et bas | Lui faire peur deux fois |
+| 99 |  | Quatre fenêtres | Arriver le long du mur |
+| 100 |  | Tourne en rond | Elle suit toujours le même ordre (secret) |
+| 101 |  | La course-poursuite | Longue poursuite entre les trous |
+| 102 | XXIV. Les moutons de poussière | Les moutons de poussière | Le mouton avance dans ton dos |
+| 103 |  | Autour de la table | Attirer les moutons loin de la porte |
+| 104 |  | Mouton utile | Un mouton appuie sur le bouton |
+| 105 |  | Derrière la caisse | Une caisse arrête les moutons |
+| 106 |  | Les gardiens | Emmener trois gardiens |
+| 107 |  | Des yeux dans le noir | Des yeux dans le noir |
+| 108 | XXV. Le laboratoire | Le labo en désordre | Moutons + blocs |
+| 109 |  | Poids plume | Minuscule, le sol fissuré ne casse pas |
+| 110 |  | La porte glissante | Porte timide + glace |
+| 111 |  | Le bouchon | Moutons + caisse |
+| 112 |  | Coucou, c'est moi | Porte timide + caisse |
+| 113 |  | L'expérience | Potion + bouton + caisse |
+| 114 | XXVI. Les drôles de rencontres | Moutons sur glace | Moutons + glace |
+| 115 |  | La souris et le tapis | Potion + tapis (secret) |
+| 116 |  | Le reflet géant | Potion + reflet |
+| 117 |  | Coucou, boing ! | Porte timide + ressort |
+| 118 |  | La puce sauteuse | Potion + ressorts |
+| 119 |  | Le trésor poussiéreux | Moutons + gemmes |
+| 120 | XXVII. Les chambres de Filou | Sous le lit | Potion + moutons |
+| 121 |  | Le placard | Porte timide + moutons |
+| 122 |  | La salle de jeux | Faire le tour du mur |
+| 123 |  | Le troupeau | Les moutons ne passent pas dans les trous de souris |
+| 124 |  | Petite souris | Potion + porte timide (secret) |
+| 125 |  | L'escalier de service | Faire descendre la porte |
+| 126 | XXVIII. Le grand final | Le bal des poussières | Reflet + mouton |
+| 127 |  | Deux Pico, une porte | Reflet + porte timide |
+| 128 |  | Le bouclier | La caisse comme bouclier |
+| 129 |  | Le dernier bouchon | Moutons + caisse, version longue |
+| 130 |  | Les dernières gemmes | Potion + gemmes |
+| 131 |  | La farce ultime | Potion, porte timide et mouton, puis la vraie fin |
 
-Après le niveau 22, l'histoire se termine (Filou annonce sa revanche) ; les chapitres VIII à XXI sont la suite, avec une seconde fin après le château de Filou (XVI à XXI : ressorts, tapis roulants, gemmes, reflet, puis mélanges). Les niveaux de la revanche ont été trouvés en générant des milliers de grilles, puis gardés quand le solveur prouve que la solution la plus courte utilise vraiment la mécanique (sans elle, le niveau devient impossible). Les rêves et le défi du jour utilisent aussi la glace et les caisses, une fois rencontrées.
+Après le niveau 22, l'histoire se termine (Filou annonce sa revanche) ; les chapitres VIII à XXVIII sont la suite (XVI à XXI : ressorts, tapis roulants, gemmes, reflet, puis mélanges ; XXII à XXVIII : potions, portes timides, moutons de poussière, puis mélanges), avec une seconde fin après le niveau 131, où Filou demande à Pico d'être son ami. Les niveaux de la revanche ont été trouvés en générant des milliers de grilles, puis gardés quand le solveur prouve que la solution la plus courte utilise vraiment la mécanique (sans elle, le niveau devient impossible). Les rêves et le défi du jour utilisent aussi ces mécaniques, une fois rencontrées (sauf le reflet, les boutons et les interrupteurs).
 
 ## Style
 
-Couleurs vives, une ambiance par acte (maison, jardin, château, grenier, forêt, nuit, palais, glace, atelier, machines, fissures, pièges, bascule, mélange, revanche), murs en relief, police ronde (Fredoka, licence OFL dans `assets/fonts/`). Le reste est dessiné en code. Confettis et étoiles à la victoire, Pico qui saute, étoiles qui flottent dans les menus, musique en majeur, rire de Filou (« hi hi hi »), « boing » de Pico.
+Couleurs vives, une ambiance par acte (maison, jardin, château, grenier, forêt, nuit, palais, glace, atelier, machines, fissures, pièges, bascule, mélange, revanche, puis 13 autres : une par chapitre), murs en relief, police ronde (Fredoka, licence OFL dans `assets/fonts/`). Le reste est dessiné en code. Confettis et étoiles à la victoire, Pico qui saute, étoiles qui flottent dans les menus, six musiques selon l'ambiance (maison, jardin, nuit, atelier, glace, château), rire de Filou (« hi hi hi »), « boing » de Pico.
+
+**Accessibilité** : les couleurs qui changent les commandes portent aussi un signe (deux flèches opposées = à l'envers, flèche qui tourne = quart de tour), sur la flaque et en haut de l'écran. Réglages « Grand texte » et « Moins d'effets » (pas de tremblement, peu de particules).

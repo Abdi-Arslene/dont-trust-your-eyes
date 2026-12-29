@@ -15,10 +15,17 @@ const HINTS := {
 	"decoy": "Attention : certaines portes sont des dessins !",
 	"ice": "Sur la glace, tu glisses jusqu'à ce que quelque chose t'arrête.",
 	"crate": "Pousse la caisse dans le trou : elle fait un pont.",
+	"spring": "Un ressort te fait sauter par-dessus la case d'après.",
+	"belt": "Un tapis roulant t'emporte jusqu'au bout.",
+	"gems": "Ramasse toutes les gemmes pour ouvrir la porte au trésor.",
+	"shy": "La porte s'enfuit quand tu la regardes : arrive par le côté.",
+	"sheep": "Le mouton avance quand tu ne le regardes pas. Ne le laisse pas te toucher !",
+	"potion": "La potion te rend minuscule : tu passes dans les trous de souris.",
+	"fragile": "Le sol fissuré ne tient qu'une fois.",
 }
 const DIRS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MAX_ATTEMPTS := 12
-const MAX_STATES := 5000
+const MAX_STATES := 2500
 
 
 ## A level built from `seed_value`. `depth` (0, 1, 2...) sets its size and difficulty.
@@ -52,7 +59,7 @@ static func make(seed_value: int, depth: int, learned: Dictionary) -> Dictionary
 	return best
 
 
-## [level, how many bypassable mechanics (paint, stairs, ice, crate) the route should use]
+## [level, how many bypassable mechanics (see _mechanics_used) the route should use]
 static func _build(rng: RandomNumberGenerator, depth: int, learned: Dictionary) -> Array:
 	var cw := 2 + int(depth >= 2) + int(depth >= 6 and rng.randf() < 0.6)
 	var ch := 3 + int(depth >= 4) + int(depth >= 9 and rng.randf() < 0.6)
@@ -126,12 +133,15 @@ static func _build(rng: RandomNumberGenerator, depth: int, learned: Dictionary) 
 		pool.append("stairs")
 	if learned.has("_"):
 		pool.append("void")
-	if learned.has(Board.CHALK_DOOR) or learned.has(Board.KEY):
+	if [Board.CHALK_DOOR, Board.KEY, Board.GEM, Board.SHY].any(func(c): return learned.has(c)):
 		pool.append("exit")
 	if learned.has(Board.ICE):
 		pool.append("ice")
 	if learned.has(Board.CRATE):
 		pool.append("crate")
+	for entry in [[Board.SPRING, "spring"], ["E", "belt"], [Board.SHEEP, "sheep"], [Board.POTION, "potion"], [Board.FRAGILE, "fragile"]]:
+		if learned.has(entry[0]):
+			pool.append(entry[1])
 	_shuffle(pool, rng)
 	var chosen := pool.slice(0, mini(1 + depth / 3, 4))
 	var hints := []
@@ -183,7 +193,30 @@ static func _build(rng: RandomNumberGenerator, depth: int, learned: Dictionary) 
 					kinds.append("chalk")
 				if learned.has(Board.KEY):
 					kinds.append("key")
+				if learned.has(Board.GEM):
+					kinds.append("gems")
+				if learned.has(Board.SHY):
+					kinds.append("shy")
 				var kind: String = kinds[rng.randi() % kinds.size()]
+				if kind == "gems":
+					var placed := 0
+					for k in 2 + int(depth >= 6):
+						var gem := _off_path(floors, path, came_from, used_cells, exit_cell, rng)
+						if gem.x >= 0:
+							grid[gem.y][gem.x] = Board.GEM
+							placed += 1
+					if placed > 0:
+						grid[exit_cell.y][exit_cell.x] = Board.TREASURE
+						hints.append(HINTS.gems)
+					continue
+				if kind == "shy":
+					grid[exit_cell.y][exit_cell.x] = Board.SHY
+					var spots := exits.slice(0, maxi(4, exits.size() / 2))
+					_shuffle(spots, rng)
+					for spot in spots.slice(0, 2):
+						grid[spot[1].y][spot[1].x] = Board.SHY
+					hints.append(HINTS.shy)
+					continue
 				var key := _off_path(floors, path, came_from, used_cells, exit_cell, rng) if kind == "key" else Vector2i(-1, -1)
 				if kind == "chalk" or key.x >= 0:
 					grid[exit_cell.y][exit_cell.x] = Board.CHALK_DOOR if kind == "chalk" else Board.LOCKED_DOOR
@@ -200,6 +233,48 @@ static func _build(rng: RandomNumberGenerator, depth: int, learned: Dictionary) 
 								grid[q.y][q.x] = Board.ICE
 					wanted += 1
 					hints.append(HINTS.ice)
+			"spring", "belt":  # on a straight stretch: a spring and a hole to fly over, or a ride
+				var runs := []
+				for i in range(0, path.size() - 3):
+					var d := path[i + 1] - path[i]
+					var free := range(1, 4).all(func(k): return path[i + k] == path[i] + d * k and not used_cells.has(path[i + k]))
+					if free:
+						runs.append(i)
+				if not runs.is_empty():
+					var i: int = runs[rng.randi() % runs.size()]
+					var d := path[i + 1] - path[i]
+					for k in [1, 2, 3]:
+						used_cells[path[i + k]] = true
+					if feature == "spring":
+						grid[path[i + 1].y][path[i + 1].x] = Board.SPRING
+						grid[path[i + 2].y][path[i + 2].x] = Board.VOID
+					else:
+						for k in [1, 2]:
+							grid[path[i + k].y][path[i + k].x] = Board.BELTS.find_key(d)
+					wanted += 1
+					hints.append(HINTS[feature])
+			"sheep":  # asleep far from the start
+				var far := floors.filter(func(c): return not used_cells.has(c) and came_from.has(c) and _path(came_from, c).size() > 5)
+				if not far.is_empty():
+					var cell: Vector2i = far[rng.randi() % far.size()]
+					used_cells[cell] = true
+					grid[cell.y][cell.x] = Board.SHEEP
+					hints.append(HINTS.sheep)
+			"potion":  # drink it off the path, then squeeze through the hole on the path
+				var hole := _free_cell(path, path.size() / 2, path.size() - 2, used_cells, rng)
+				if hole.x >= 0:
+					var flask := _off_path(floors, path, came_from, used_cells, hole, rng)
+					if flask.x >= 0:
+						grid[hole.y][hole.x] = Board.MOUSE_HOLE
+						grid[flask.y][flask.x] = Board.POTION
+						wanted += 1
+						hints.append(HINTS.potion)
+			"fragile":
+				for k in 2 + depth / 4:
+					var cell := _free_cell(path, 1, path.size() - 1, used_cells, rng)
+					if cell.x >= 0:
+						grid[cell.y][cell.x] = Board.FRAGILE
+				hints.append(HINTS.fragile)
 			"crate":  # on a straight stretch of the path: a crate, then a hole to push it into
 				var spots := []
 				for i in range(1, path.size() - 2):
@@ -241,7 +316,7 @@ static func _build(rng: RandomNumberGenerator, depth: int, learned: Dictionary) 
 	return [level, wanted]
 
 
-## Paint stepped on, stairs climbed, ice slid on, a hole filled with a crate:
+## Paint stepped on, stairs climbed, ice slid on, a hole filled with a crate, a spring, a belt, a potion:
 ## how many bypassable mechanics the route really uses.
 static func _mechanics_used(level: Dictionary, route: Array) -> int:
 	var b := Board.from_level(level)
@@ -252,7 +327,7 @@ static func _mechanics_used(level: Dictionary, route: Array) -> int:
 			var events := b.move(Solver.DIRS[action])
 			if on_stairs and "step" in events:
 				seen.climbed = true
-			for event in ["tint", "slide", "crate_fill"]:
+			for event in ["tint", "slide", "crate_fill", "hop", "belt", "shrink"]:
 				if event in events:
 					seen[event] = true
 		else:

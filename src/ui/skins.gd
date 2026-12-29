@@ -18,6 +18,10 @@ const ALL := [
 	{"id": "mover", "name": "Déménageur", "goal": "Pousser 40 caisses", "stat": "pushes", "need": 40, "body": Color("e0a96d"), "hat": "hardhat"},
 	{"id": "eskimo", "name": "Esquimau", "goal": "Finir la revanche de Filou", "stat": "revenge", "need": 1, "body": Color("bde0fe"), "hat": "earmuffs"},
 	{"id": "acrobat", "name": "Acrobate", "goal": "Finir le château de Filou", "stat": "castle", "need": 1, "body": Color("ff9f1c"), "hat": "propeller"},
+	{"id": "alchemist", "name": "Savant fou", "goal": "Boire 20 potions", "stat": "potions", "need": 20, "body": Color("b8f2a0"), "hat": "goggles"},
+	{"id": "shepherd", "name": "Berger", "goal": "Finir les moutons de poussière", "stat": "sheep", "need": 1, "body": Color("f7d9a8"), "hat": "straw"},
+	{"id": "artist", "name": "Artiste", "goal": "Réussir un niveau créé dans l'atelier", "stat": "creations", "need": 1, "body": Color("ff7aa8"), "hat": "beret"},
+	{"id": "trickster", "name": "Petit Filou", "goal": "Finir toute l'aventure", "stat": "finale", "need": 1, "body": Color("6cc070"), "hat": "filou"},
 	{"id": "rainbow", "name": "Arc-en-ciel", "goal": "Toutes les étoiles", "stat": "all_stars", "need": 1, "body": Color("ffffff"), "hat": "star"},
 ]
 const C_INK := Color("2b2d42")
@@ -168,6 +172,27 @@ static func _draw_hat(ci: CanvasItem, c: Vector2, s: float, hat: String, t: floa
 			var spin := cos(t * 12.0)
 			for side in [-1, 1]:
 				ellipse(ci, top + Vector2(side * s * 0.24 * spin, -s * 0.44), Vector2(s * 0.26 * absf(spin) + s * 0.03, s * 0.07), a.call(Color("ffd166") if side < 0 else Color("06d6a0")))
+		"goggles":  # pushed up on the forehead, with wild hair
+			for k in 5:
+				var hair := top + Vector2(lerpf(-s * 0.5, s * 0.5, k / 4.0), s * 0.05)
+				ci.draw_line(hair, hair + Vector2(lerpf(-s * 0.3, s * 0.3, k / 4.0), -s * (0.4 + 0.05 * sin(t * 4.0 + k))), a.call(Color("f8f9fa")), s * 0.13, true)
+			ci.draw_line(top + Vector2(-s * 0.7, s * 0.22), top + Vector2(s * 0.7, s * 0.22), a.call(Color("5c4033")), s * 0.12, true)
+			for side in [-1, 1]:
+				ci.draw_circle(top + Vector2(side * s * 0.27, s * 0.16), s * 0.22, a.call(Color("8d99ae")), true, -1.0, true)
+				ci.draw_circle(top + Vector2(side * s * 0.27, s * 0.16), s * 0.15, a.call(Color("8fe3ff")), true, -1.0, true)
+		"straw":
+			ellipse(ci, top + Vector2(0, s * 0.12), Vector2(s * 0.98, s * 0.17), a.call(Color("e9b44c")))
+			ellipse(ci, top + Vector2(0, -s * 0.08), Vector2(s * 0.5, s * 0.32), a.call(Color("f4c95d")))
+			ci.draw_rect(Rect2(top + Vector2(-s * 0.49, -s * 0.06), Vector2(s * 0.98, s * 0.11)), a.call(Color("e63946")))
+		"beret":
+			ellipse(ci, top + Vector2(-s * 0.12, -s * 0.02), Vector2(s * 0.68, s * 0.26), a.call(Color("3d348b")))
+			ci.draw_line(top + Vector2(-s * 0.12, -s * 0.2), top + Vector2(-s * 0.06, -s * 0.42), a.call(Color("3d348b")), s * 0.09, true)
+			ci.draw_line(c + Vector2(s * 0.62, -s * 0.62), c + Vector2(s * 1.0, -s * 0.15), a.call(Look.GOLD), s * 0.12, true)
+		"filou":  # his very hat
+			var tip := top + Vector2(s * 0.8, -s * 0.8 + sin(t * 3.0) * s * 0.06)
+			ci.draw_colored_polygon(PackedVector2Array([top + Vector2(-s * 0.7, s * 0.14), top + Vector2(s * 0.15, -s * 0.75), tip, top + Vector2(s * 0.7, s * 0.14)]), a.call(Filou.C_HAT))
+			ci.draw_rect(Rect2(top + Vector2(-s * 0.74, s * 0.06), Vector2(s * 1.48, s * 0.17)), a.call(Filou.C_HAT.darkened(0.2)))
+			ci.draw_circle(tip, s * 0.13, a.call(Look.GOLD), true, -1.0, true)
 		"earmuffs":
 			ci.draw_arc(c + Vector2(0, -s * 0.1), s * 0.95, PI * 1.08, PI * 1.92, 20, a.call(Color("8d99ae")), s * 0.1, true)
 			for side in [-1, 1]:

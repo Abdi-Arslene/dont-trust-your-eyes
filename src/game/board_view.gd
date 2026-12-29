@@ -27,6 +27,10 @@ const C_BELT := Color("5c677d")
 const C_GEM := Color("3ad1e8")
 const C_TREASURE := Color("b388ff")
 const C_TWIN := Color("8fe3ff")
+const C_POTION := Color("c04dff")
+const C_SHY := Color("ff9ecb")
+const C_SHEEP := Color("b9b4c7")
+const TINY := 0.55  # how big tiny Pico is drawn
 
 var board: Board
 var tile := 64.0
@@ -54,6 +58,12 @@ var _hint_swipe := Vector2i.ZERO
 var _hop := 0.0  # 1 when a spring throws Pico, eased to 0: he flies in an arc
 var _twin_px := Vector2.ZERO
 var _twin_fall := 0.0
+var _size := 1.0  # Pico's size, eased: the potion makes him tiny
+var _sheep_px := {}  # sheep index -> where it is drawn
+var _door_hop := 0.0  # 1 when the shy door just fled, eased to 0
+var editing := false  # in the workshop: no gaze, a faint grid, every fake wall shown
+var icon := false  # a tool of the workshop: only the first cell, and Pico only if he is the tool
+var calm := false  # fewer effects: no shaking, few particles (a setting)
 
 
 ## Centers the current room inside `area` with the biggest tiles that fit.
@@ -64,6 +74,7 @@ func fit(area: Rect2) -> void:
 	_player_px = _cell_center(board.pos)
 	_twin_px = _cell_center(board.twin)
 	_crate_px.clear()
+	_sheep_px.clear()
 	_boxes = {
 		"shadow": Look.box(Look.SHADOW, int(tile * 0.3), false),
 		"hole": Look.box(C_HOLE, int(tile * 0.22), false),
@@ -80,13 +91,31 @@ func reset() -> void:
 	_memory.clear()
 	_crate_px.clear()
 	_sinking.clear()
+	_sheep_px.clear()
+	_size = TINY if board.small else 1.0
+	_door_hop = 0.0
 	_gates = 1.0 if board.gates_open() else 0.0
 	_fall = 0.0
 	_won = 0.0
 	_squash = 0.0
 	_hop = 0.0
 	_twin_fall = 0.0
+	_player_px = _cell_center(board.pos)
 	_twin_px = _cell_center(board.twin)
+	_mood = "idle"
+	clear_hint()
+
+
+## Back to an earlier board (the undo button): no effects, and the dark keeps its memory.
+func rewind(to: Board) -> void:
+	board = to
+	_particles.clear()
+	_sinking.clear()
+	_crate_px.clear()
+	_fall = 0.0
+	_twin_fall = 0.0
+	_won = 0.0
+	_hop = 0.0
 	_mood = "idle"
 	clear_hint()
 
@@ -118,7 +147,7 @@ func nudge(dir: Vector2i) -> void:
 
 
 func shake() -> void:
-	_shake = 1.0
+	_shake = 0.0 if calm else 1.0
 
 
 func fall() -> void:
@@ -140,6 +169,20 @@ func twin_fall() -> void:
 	shake()
 
 
+## A dust sheep touched Pico: a big sneeze.
+func sneeze() -> void:
+	set_mood("bump", 2.0)
+	shake()
+	burst(board.pos, C_SHEEP, 40, 2.6)
+
+
+func door_fled() -> void:
+	_door_hop = 1.0
+	var door := board.shy_door()
+	if door.x >= 0:
+		burst(door, C_SHY, 14, 1.2)
+
+
 func win() -> void:
 	_won = 0.01
 	set_mood("win", 99.0)
@@ -149,7 +192,7 @@ func win() -> void:
 
 func burst(cell: Vector2i, color: Color, count: int, speed := 1.5) -> void:
 	var center := _cell_center(cell)
-	for i in count:
+	for i in ceili(count * 0.3) if calm else count:
 		var dir := Vector2.from_angle(randf() * TAU)
 		_particles.append({
 			"p": center + dir * tile * 0.2,
@@ -187,6 +230,11 @@ func _process(delta: float) -> void:
 	var target := _cell_center(board.pos)
 	_player_px = _player_px.lerp(target, minf(1.0, delta * (11.0 if _hop > 0.0 else 18.0)))
 	_hop = maxf(0.0, _hop - delta * 3.2)
+	_size = move_toward(_size, TINY if board.small else 1.0, delta * 2.5)
+	_door_hop = maxf(0.0, _door_hop - delta * 2.5)
+	for sheep in board.sheep_here():
+		var goal := _cell_center(sheep[1])
+		_sheep_px[sheep[0]] = (_sheep_px.get(sheep[0], goal) as Vector2).lerp(goal, minf(1.0, delta * 9.0))
 	if board.has_twin():
 		_twin_px = _twin_px.lerp(_cell_center(board.twin), minf(1.0, delta * 18.0))
 		if _twin_fall > 0.0:
@@ -246,6 +294,9 @@ func _draw() -> void:
 	var offset := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake * tile * 0.08
 	draw_set_transform(offset)
 	var cells := board.room_size()
+	if icon:
+		_draw_icon_cell()
+		return
 	if not dark:  # the room sits on the table like a toy
 		draw_style_box(_boxes.shadow, Rect2(Vector2(0, tile * 0.18), Vector2(cells) * tile))
 	var seen := board.watched_cells()
@@ -273,18 +324,43 @@ func _draw() -> void:
 				draw_rect(Rect2(_cell_center(c) - Vector2.ONE * tile * 0.47, Vector2.ONE * tile * 0.94), C_BUTTON, false, tile * 0.06)
 			_draw_crate(_crate_px[c])
 
-	for i in range(1, seen.size()):  # the gaze: a soft beam of light ahead
+	if editing:
+		for x in range(1, cells.x):
+			draw_line(Vector2(x, 0) * tile, Vector2(x, cells.y) * tile, Color(C_INK, 0.12), 2.0)
+		for y in range(1, cells.y):
+			draw_line(Vector2(0, y) * tile, Vector2(cells.x, y) * tile, Color(C_INK, 0.12), 2.0)
+	for i in range(1, 0 if editing else seen.size()):  # the gaze: a soft beam of light ahead
 		var fade := 1.0 - float(i) / (seen.size() + 2)
 		draw_rect(Rect2(Vector2(seen[i]) * tile, Vector2.ONE * tile).grow(-tile * 0.06), Color(Look.GOLD, 0.22 * fade))
 
 	for p in _particles:
 		var k: float = p.life / p.max
 		draw_circle(p.p, p.size * (0.5 + k), Color(p.color, p.color.a * k))
+	for sheep in board.sheep_here():
+		if not dark or lit.has(sheep[1]):
+			_draw_sheep(_sheep_px.get(sheep[0], _cell_center(sheep[1])), sheep[0], sheep[1] in seen)
+		elif fmod(_time + sheep[0] * 0.8, 3.1) > 0.15:  # in the dark, only its eyes
+			for side in [-1, 1]:
+				draw_circle(_sheep_px.get(sheep[0], _cell_center(sheep[1])) + Vector2(side * tile * 0.08, 0), tile * 0.05, Color.WHITE, true, -1.0, true)
 	if board.twin_here() and (not dark or lit.has(board.twin)):
 		_draw_twin(offset)
 	_draw_player(offset)
 	_draw_hints()
 	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_icon_cell() -> void:
+	var first := Vector2i.ZERO
+	var r := Rect2(Vector2.ZERO, Vector2.ONE * tile)
+	_draw_cell(board.cell(first), first, r, _arrow_angles.get(_key(first), 0.0))
+	if board.has_crate(first):
+		_draw_crate(r.get_center())
+	elif board.has_sheep(first):
+		_draw_sheep(r.get_center(), 0, false)
+	elif board.twin == first:
+		Skins.draw_hero(self, r.get_center(), tile * 0.4, Vector2.DOWN, skin, _time, "idle", 0.5)
+	elif board.pos == first:
+		Skins.draw_hero(self, r.get_center(), tile * 0.4, Vector2.DOWN, skin, _time)
 
 
 func _lit_cells(seen: Array[Vector2i]) -> Dictionary:
@@ -305,7 +381,9 @@ func _draw_player(offset: Vector2) -> void:
 		return
 	var hop := -absf(sin(_time * 9.0)) * tile * 0.22 if _won > 0.0 else 0.0  # happy jumps at the door
 	hop -= sin(_hop * PI) * tile * 0.55  # thrown by a spring
+	size *= _size
 	var squash := Vector2(1.0 + 0.18 * _squash, 1.0 - 0.14 * _squash) * size
+	hop += (1.0 - _size) * tile * 0.2  # tiny, he stands at the bottom of his cell
 	var xf := Transform2D(_fall * 7.0, squash, 0.0, _player_px + offset + Vector2(0, hop))
 	draw_set_transform_matrix(xf)
 	if dark:
@@ -355,6 +433,9 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 				_draw_crack(r)
 		Board.DOOR, Board.PAINTED_DOOR:  # identical on purpose
 			_draw_wall(r)
+			if p == board.shy_door():
+				_draw_shy_door(r)
+				return
 			var glow := 0.5 + 0.5 * sin(_time * 2.6)
 			draw_circle(r.get_center(), tile * (0.42 + 0.05 * glow), Color(C_DOOR, 0.18 + 0.12 * glow), true, -1.0, true)
 			_draw_door(r, C_DOOR)
@@ -384,6 +465,12 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 				draw_circle(badge, tile * 0.16, Color.WHITE, true, -1.0, true)
 				var font_size := int(tile * 0.26)
 				draw_string(Look.font(700), badge + Vector2(-tile * 0.2, font_size * 0.36), str(left), HORIZONTAL_ALIGNMENT_CENTER, tile * 0.4, font_size, C_INK)
+		Board.SHY:  # a spot the shy door may run to
+			_draw_wall(r)
+			_draw_shy_spot(r)
+		Board.MOUSE_HOLE:
+			_draw_wall(r)
+			_draw_mouse_hole(r)
 		Board.ICE:
 			draw_rect(r, C_ICE[(p.x + p.y) % 2])
 			for streak in [[Vector2(0.18, 0.3), Vector2(0.42, 0.18)], [Vector2(0.5, 0.78), Vector2(0.82, 0.6)]]:
@@ -412,7 +499,7 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 				draw_style_box(_boxes.crate, r.grow(-tile * 0.08))
 				draw_rect(r.grow(-tile * 0.22), C_CRATE.darkened(0.3), false, tile * 0.05)
 			elif ch == Board.PLATE:
-				_draw_button(r, board.has_crate(p) or board.pos == p)
+				_draw_button(r, board.presses(p))
 			elif ch == Board.GATE:
 				_draw_gate(r, 1.0 if board.pos == p or board.has_crate(p) else _gates)  # it cannot close on someone
 			elif Board.ARROWS.has(ch):
@@ -425,6 +512,8 @@ func _draw_cell(ch: String, p: Vector2i, r: Rect2, arrow_angle: float) -> void:
 				_draw_spring(r)
 			elif Board.BELTS.has(ch):
 				_draw_belt(r, Board.BELTS[ch])
+			elif ch == Board.POTION:
+				_draw_potion(r)
 			elif ch == Board.GEM:
 				var bob := sin(_time * 3.0 + p.x * 0.7 + p.y) * tile * 0.05
 				draw_circle(r.get_center(), tile * 0.3, Color(C_GEM, 0.22), true, -1.0, true)
@@ -548,6 +637,8 @@ func _draw_puddle(r: Rect2, paint: Color, white: bool) -> void:
 	for b in blobs:
 		draw_circle(c + b[0] * tile, tile * b[1], paint, true, -1.0, true)
 	Skins.ellipse(self, c + Vector2(-0.1, -0.08) * tile, Vector2(tile * 0.09, tile * 0.05), Color(1, 1, 1, 0.6))
+	if not white:  # a sign too, for eyes that mix up red and blue
+		draw_tint_sign(self, "red" if paint == PAINT_COLORS.r else "blue", c, tile * 0.2, Color.WHITE)
 
 
 ## A pink pad on a zigzag coil, bouncing gently.
@@ -589,6 +680,112 @@ func _draw_gem(c: Vector2, s: float) -> void:
 	draw_colored_polygon(outline, C_GEM.darkened(0.25))
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s * 0.8), c + Vector2(s * 0.62, -s * 0.18), c + Vector2(0, s * 0.55), c + Vector2(-s * 0.62, -s * 0.18)]), C_GEM)
 	draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.05, -s * 0.7), c + Vector2(s * 0.3, -s * 0.22), c + Vector2(-s * 0.35, -s * 0.22)]), Color(1, 1, 1, 0.7))
+
+
+## What a colour does to the swipes, as a sign: two opposite arrows (red, everything is
+## reversed) or an arrow that turns (blue, a quarter turn).
+static func draw_tint_sign(ci: CanvasItem, tint: String, c: Vector2, s: float, color: Color) -> void:
+	var width := s * 0.3
+	if tint == "red":
+		for side in [-1.0, 1.0]:
+			var y: float = side * s * 0.42
+			var tip := c + Vector2(side * s, y)
+			ci.draw_line(c + Vector2(-side * s * 0.9, y), tip - Vector2(side * s * 0.3, 0), color, width, true)
+			ci.draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-side * s * 0.6, -s * 0.42), tip + Vector2(-side * s * 0.6, s * 0.42)]), color)
+	elif tint == "blue":
+		ci.draw_arc(c, s * 0.75, -PI * 0.5, PI * 0.75, 16, color, width, true)
+		var end := c + Vector2(0, -s * 0.75)
+		ci.draw_colored_polygon(PackedVector2Array([end + Vector2(-s * 0.7, 0), end + Vector2(0.0, -s * 0.5), end + Vector2(0.0, s * 0.5)]), color)
+
+
+## The shy door: pink, blushing, with big worried eyes that avoid yours.
+func _draw_shy_door(r: Rect2) -> void:
+	var glow := 0.5 + 0.5 * sin(_time * 2.6)
+	var pop := 1.0 + 0.25 * sin(_door_hop * PI)
+	var shake_x := sin(_time * 22.0) * tile * 0.012
+	var box := Rect2(r.get_center() - r.size * pop / 2.0 + Vector2(shake_x, 0), r.size * pop)
+	draw_circle(r.get_center(), tile * (0.42 + 0.05 * glow), Color(C_SHY, 0.25 + 0.15 * glow), true, -1.0, true)
+	_draw_door(box, C_SHY)
+	var c := r.get_center() + Vector2(shake_x, -tile * 0.06)
+	var away := Vector2(signf(sin(_time * 0.9)), 0.6) * tile * 0.025
+	for side in [-1, 1]:
+		var eye := c + Vector2(side * tile * 0.11, 0)
+		draw_circle(eye, tile * 0.085, Color.WHITE, true, -1.0, true)
+		draw_circle(eye + away, tile * 0.045, C_INK, true, -1.0, true)
+		draw_circle(c + Vector2(side * tile * 0.17, tile * 0.12), tile * 0.045, Color("ff4d8d", 0.7), true, -1.0, true)
+	draw_arc(c + Vector2(0, tile * 0.2), tile * 0.05, PI * 1.15, PI * 1.85, 8, C_INK, tile * 0.03, true)
+
+
+## An empty spot: only the outline of the door.
+func _draw_shy_spot(r: Rect2) -> void:
+	var d := _door_rect(r)
+	var radius := d.size.x / 2.0
+	var top := d.position + Vector2(radius, radius)
+	var line := Color("ffe3f1")
+	draw_circle(top, radius, Color(0, 0, 0, 0.16), true, -1.0, true)
+	draw_rect(Rect2(d.position + Vector2(0, radius), Vector2(d.size.x, d.size.y - radius)), Color(0, 0, 0, 0.16))
+	draw_arc(top, radius, PI, TAU, 14, line, tile * 0.045, true)
+	for side in [d.position.x, d.end.x]:
+		draw_dashed_line(Vector2(side, top.y), Vector2(side, d.end.y), line, tile * 0.045, tile * 0.09)
+	draw_line(Vector2(d.position.x, d.end.y), d.end, line, tile * 0.045)
+
+
+## A small dark arch at the foot of the wall, with crumbs of cheese.
+func _draw_mouse_hole(r: Rect2) -> void:
+	draw_rect(Rect2(r.position + Vector2(0, tile * 0.8), Vector2(tile, tile * 0.2)), theme.floor[0])
+	var c := r.position + Vector2(tile * 0.5, tile * 0.72)
+	for layer in [[Color("fff3d6"), 0.27], [C_HOLE, 0.21]]:
+		var radius: float = layer[1] * tile
+		draw_circle(c, radius, layer[0], true, -1.0, true)
+		draw_rect(Rect2(c.x - radius, c.y, radius * 2.0, r.end.y - c.y), layer[0])
+	draw_circle(r.position + Vector2(tile * 0.2, tile * 0.9), tile * 0.04, Look.GOLD, true, -1.0, true)
+
+
+## A round flask with a bubbling purple brew.
+func _draw_potion(r: Rect2) -> void:
+	var c := r.get_center() + Vector2(0, tile * 0.1)
+	draw_circle(c, tile * 0.36, Color(C_POTION, 0.14 + 0.06 * sin(_time * 3.0)), true, -1.0, true)
+	draw_circle(c, tile * 0.25, Color("eef2ff"), true, -1.0, true)
+	draw_rect(Rect2(c + Vector2(-tile * 0.08, -tile * 0.4), Vector2(tile * 0.16, tile * 0.22)), Color("eef2ff"))
+	draw_rect(Rect2(c + Vector2(-tile * 0.1, -tile * 0.46), Vector2(tile * 0.2, tile * 0.1)), Color("b5793f"))
+	var brew := PackedVector2Array()
+	for k in 17:
+		brew.append(c + Vector2.from_angle(PI * k / 16.0) * tile * 0.21)
+	draw_colored_polygon(brew, C_POTION)
+	draw_rect(Rect2(c + Vector2(-tile * 0.21, -tile * 0.04), Vector2(tile * 0.42, tile * 0.05)), C_POTION.lightened(0.25))
+	for k in 3:
+		var up := fmod(_time * 0.6 + k * 0.33, 1.0)
+		draw_circle(c + Vector2((k - 1) * tile * 0.1, tile * 0.12 - up * tile * 0.5), tile * 0.03 * (1.0 - up * 0.5), Color(C_POTION.lightened(0.3), 1.0 - up), true, -1.0, true)
+	draw_circle(c + Vector2(-tile * 0.1, tile * 0.02), tile * 0.04, Color(1, 1, 1, 0.6), true, -1.0, true)
+
+
+## A ball of dust with a sleepy face. Watched, it plays innocent: eyes shut, perfectly still.
+func _draw_sheep(c: Vector2, index: int, watched: bool) -> void:
+	var s := tile * 0.32
+	var t := 0.0 if watched else _time * 3.0 + index
+	c.y += absf(sin(t)) * -tile * 0.04
+	Skins.ellipse(self, c + Vector2(0, s * 0.95), Vector2(s * 0.8, s * 0.16), Color(0, 0, 0, 0.13))
+	for side in [-1, 1]:
+		draw_line(c + Vector2(side * s * 0.35, s * 0.5), c + Vector2(side * s * 0.35, s * 0.95), C_INK, s * 0.16, true)
+	var wool := C_SHEEP if not watched else C_SHEEP.lightened(0.25)
+	for layer in [[wool.darkened(0.15), 0.06], [wool, 0.0]]:
+		for k in 9:
+			var fluff := Vector2.from_angle(k * TAU / 9.0 + sin(t * 0.5) * 0.06) * s * 0.62
+			draw_circle(c + fluff, s * (0.36 + layer[1]), layer[0], true, -1.0, true)
+	draw_circle(c, s * 0.72, wool, true, -1.0, true)
+	Skins.ellipse(self, c + Vector2(0, s * 0.12), Vector2(s * 0.46, s * 0.42), Color("5c5470"))
+	for side in [-1, 1]:
+		var eye := c + Vector2(side * s * 0.2, s * 0.04)
+		if watched:
+			draw_arc(eye, s * 0.11, 0.0, PI, 8, Color.WHITE, s * 0.07, true)
+		else:
+			draw_circle(eye, s * 0.15, Color.WHITE, true, -1.0, true)
+			var to_pico := (_player_px - c).limit_length(1.0) * s * 0.06
+			draw_circle(eye + to_pico, s * 0.08, C_INK, true, -1.0, true)
+	if watched:
+		draw_circle(c + Vector2(0, s * 0.33), s * 0.05, Color.WHITE, true, -1.0, true)
+	else:
+		draw_arc(c + Vector2(0, s * 0.22), s * 0.13, PI * 0.1, PI * 0.9, 8, Color.WHITE, s * 0.06, true)
 
 
 func _draw_hut(r: Rect2) -> void:

@@ -2,7 +2,7 @@ class_name Game
 extends Control
 ## One level being played: input -> Board rules -> view, sound, narrator, score.
 ## Modes: "story" (levels.json), "daily" (today's challenge), "dream" (endless, lives),
-## "survival" (endless, an energy gauge that each action drains).
+## "survival" (endless, an energy gauge that each action drains), "custom" (made in the workshop).
 
 signal menu_requested
 signal next_requested
@@ -21,6 +21,12 @@ const DEFAULT_SAY := {
 	"gate_closed": "Hi hi ! La grille est fermée !",
 	"crumble": "Crac ! Le sol s'est effondré derrière toi ! Hi hi !",
 	"stuck": "Hi hi hi ! Tu es coincé pour toujours ! Il ne te reste plus qu'à sauter dans le trou...",
+	"too_small": "Hi hi ! Tu es trop petit pour pousser ça !",
+	"too_big": "Hi hi ! Tu es trop gros pour ce trou de souris !",
+	"shrink": ["Oh ! Tu es minuscule !", ""],
+	"grow": ["Te revoilà grand !", ""],
+	"shy": ["Ma porte est timide. Tu lui as fait peur !", "Hi hi ! Elle s'enfuit encore !", ""],
+	"sneeze": "Atchoum ! Un mouton de poussière t'a touché !",
 	"fall": "Plouf ! On recommence !",
 	"treasure_locked": "Hi hi ! Il te manque des gemmes !",
 	"treasure_open": "Oh non ! La porte au trésor s'ouvre !",
@@ -32,6 +38,7 @@ const DEFAULT_SAY := {
 const FILOU_MOODS := {
 	"painted_door": "laugh", "fall": "laugh", "cracked": "laugh", "arrow_blocked": "laugh", "locked": "laugh",
 	"crate_blocked": "laugh", "gate_closed": "laugh", "crumble": "laugh", "treasure_locked": "laugh", "twin_fall": "laugh",
+	"too_small": "laugh", "too_big": "laugh", "shy": "laugh", "sneeze": "laugh",
 	"treasure_open": "surprised",
 	"fake_wall": "surprised", "chalk_open": "surprised", "gates_open": "surprised", "win": "grumpy",
 }
@@ -46,15 +53,19 @@ const SOUNDS := {
 	"pickup": "pickup", "drop": "drop", "unlock": "unlock", "crumble": "crumble", "toggle": "gate", "block": "bump",
 	"hop": "boing", "belt": "belt", "gem": "gem", "twin_gem": "gem", "treasure_open": "unlock", "treasure_locked": "blocked",
 	"twin_bump": "bump", "twin_fall": "fall",
+	"too_small": "bump", "too_big": "bump", "shrink": "shrink", "grow": "grow", "shy": "shy", "sneeze": "sneeze", "creep": "creep",
 }
 const VIBRATIONS := {
 	"bump": 12, "cracked": 12, "painted_door": 40, "locked": 12, "arrow_blocked": 12, "chalk_open": 30, "fall": 120, "win": 60,
 	"push": 15, "crate_fill": 30, "crate_blocked": 12, "gate_closed": 12, "gates_open": 20,
 	"pickup": 20, "drop": 25, "unlock": 25, "crumble": 40, "toggle": 25, "block": 12,
 	"hop": 18, "gem": 20, "twin_gem": 20, "treasure_open": 40, "treasure_locked": 12, "twin_bump": 12, "twin_fall": 120,
+	"too_small": 12, "too_big": 12, "shrink": 25, "grow": 25, "shy": 18, "sneeze": 120,
 }
 const NARRATOR_HEIGHT := 240.0
 const FAILS_BEFORE_HELP := 3
+const FAILS_BEFORE_SKIP := 6
+const MAX_UNDO := 400
 
 var _level: Dictionary
 var _index := 0
@@ -72,10 +83,12 @@ var _tries := 0  # restarts so far: a late answer about an old try is ignored
 var _hint_result := ""
 var _fails := 0
 var _offered_help := false
+var _offered_skip := false
 var _over := false  # dreams and survival: the run is lost
 var _warned := false  # survival: Filou already said the gauge is nearly empty
 var _said := {}  # event -> times its line list was used, kept across restarts
 var _fall_tween: Tween
+var _history := []  # what each move can be undone to: {board, moves, pushes, hinted}
 var _top := 0.0
 
 var _theme: Dictionary
@@ -103,6 +116,7 @@ func _ready() -> void:
 	add_child(Look.gradient_rect(_theme.bg[0], _theme.bg[1]))
 
 	_view.dark = _level.get("dark", false)
+	_view.calm = Save.calm
 	_view.skin = Skins.get_skin(Save.skin)
 	_view.theme = _theme
 	add_child(_view)
@@ -118,10 +132,13 @@ func _ready() -> void:
 	_bar.menu_pressed.connect(menu_requested.emit)
 	_bar.hint_pressed.connect(_on_hint)
 	_bar.restart_pressed.connect(_on_restart_pressed)
+	_bar.undo_pressed.connect(_on_undo)
 	add_child(_bar)
 	_bar.set_ink(_theme.ink)
 	_bar.set_title(_heading())
-	_bar.set_hint_visible(_run == null)  # endless runs are played without help
+	_bar.set_help_visible(_run == null)  # endless runs are played without help
+	_bar.set_undo_enabled(false)
+	Sfx.set_music(_theme.get("music", "house"))
 
 	_card.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -155,7 +172,7 @@ func _ready() -> void:
 	bubble.draw.connect(func(): bubble.draw_colored_polygon(PackedVector2Array([Vector2(2, bubble.size.y * 0.5), Vector2(-20, bubble.size.y * 0.5 + 22), Vector2(2, bubble.size.y * 0.5 + 30)]), Look.CARD))
 	bottom.add_child(bubble)
 	_narrator.glitch_lies = false  # Filou's nose shows the lies
-	_narrator.add_theme_font_size_override("font_size", 30)
+	_narrator.add_theme_font_size_override("font_size", 38 if Save.big_text else 30)
 	_narrator.add_theme_color_override("font_color", Look.INK)
 	_narrator.started.connect(_filou.set_lying)
 	bubble.add_child(_narrator)
@@ -210,6 +227,8 @@ func _heading() -> String:
 			return "Rêve %d · %s" % [_index + 1, _level.title]
 		"survival":
 			return "Survie %d · %s" % [_index + 1, _level.title]
+		"custom":
+			return _level.title
 	return "%d. %s" % [_index + 1, _level.title]
 
 
@@ -231,8 +250,12 @@ func _restart() -> void:
 	_warned = false
 	_show_run()
 	_tint.snap(TINTS.white)
+	_bar.set_tint("white")
 	_layout()
-	if _run == null and _fails >= FAILS_BEFORE_HELP and not _offered_help:
+	if _mode == "story" and _fails >= FAILS_BEFORE_SKIP and not _offered_skip and Save.can_skip(_index):
+		_offered_skip = true
+		_tell("Trop dur ? Pas grave ! Le niveau suivant est déjà ouvert dans la liste des niveaux.", true)
+	elif _run == null and _fails >= FAILS_BEFORE_HELP and not _offered_help:
 		_offered_help = true
 		_bar.pulse_hint(true)
 		_tell("Besoin d'aide ? Touche l'ampoule, en haut !", true)
@@ -250,7 +273,7 @@ func _layout() -> void:
 
 
 func _show_title_card() -> void:
-	var number: String = {"daily": "Défi du jour", "dream": "Rêve %d" % (_index + 1), "survival": "Survie %d" % (_index + 1)}.get(_mode, str(_index + 1))
+	var number: String = {"custom": "Ton niveau", "daily": "Défi du jour", "dream": "Rêve %d" % (_index + 1), "survival": "Survie %d" % (_index + 1)}.get(_mode, str(_index + 1))
 	_card.text = "%s\n%s" % [number, _level.title]
 	_view.modulate.a = 0.0
 	var t := create_tween()
@@ -281,6 +304,7 @@ func _on_swipe(dir: Vector2i) -> void:
 	if _board.won or _board.lost or _win.visible:
 		return
 	_clear_hints()
+	_remember()
 	_moves += 1
 	var stairs_before := _board.stairs_signature()
 	var events := _board.move(dir)
@@ -290,7 +314,7 @@ func _on_swipe(dir: Vector2i) -> void:
 		if not reacted.has(event):  # a long slide is one sound, not one per cell
 			reacted[event] = true
 			_react(event)
-	if not "step" in events or ["tint", "portal", "push", "slide", "toggle", "hop", "belt", "twin_bump"].any(func(e): return e in events):
+	if not "step" in events or ["tint", "portal", "push", "slide", "toggle", "hop", "belt", "twin_bump", "shrink", "grow", "shy", "creep"].any(func(e): return e in events):
 		_swipe.stop_hold()  # holding the finger walks on, but never into a wall, a crate, ice or a new colour
 	if _board.stairs_signature() != stairs_before:
 		Sfx.play("turn", randf_range(0.9, 1.1))
@@ -301,7 +325,7 @@ func _react(event: String) -> void:
 	match event:
 		"step":
 			_view.step()
-		"bump", "cracked", "painted_door", "locked", "arrow_blocked", "crate_blocked", "gate_closed", "block", "treasure_locked", "twin_bump":
+		"bump", "cracked", "painted_door", "locked", "arrow_blocked", "crate_blocked", "gate_closed", "block", "treasure_locked", "twin_bump", "too_small", "too_big":
 			_view.nudge(_board.facing)
 			if event == "painted_door":
 				Save.count("painted")
@@ -315,6 +339,12 @@ func _react(event: String) -> void:
 			_view.burst(_board.twin, BoardView.C_GEM, 18, 1.4)
 		"treasure_open":
 			_view.shake()
+		"shrink", "grow":
+			if event == "shrink":
+				Save.count("potions")
+			_view.burst(_board.pos, BoardView.C_POTION, 24, 1.6)
+		"shy":
+			_view.door_fled()
 		"toggle":
 			_view.burst(_board.pos, BoardView.C_BLOCKS.y if _board.switched else BoardView.C_BLOCKS.u, 18, 1.4)
 		"crumble":
@@ -340,15 +370,19 @@ func _react(event: String) -> void:
 		"tint":
 			var color: Color = TINTS[_board.tint]
 			_tint.change(color, _view.cell_to_global(_board.pos))
+			_bar.set_tint(_board.tint)
 			_view.burst(_board.pos, Color(color, 1.0) if color.a > 0.0 else Color.WHITE, 18, 1.6)
 		"portal":
 			_layout()  # the new room may be a completely different size
 			_view.burst(_board.pos, BoardView.C_HUT, 22, 1.6)
-		"fall", "twin_fall":
-			if event == "fall":
-				_view.fall()
-			else:
-				_view.twin_fall()
+		"fall", "twin_fall", "sneeze":
+			match event:
+				"fall":
+					_view.fall()
+				"twin_fall":
+					_view.twin_fall()
+				"sneeze":
+					_view.sneeze()
 			_fails += 1
 			Save.count("falls")
 			var alive := _lose_life()
@@ -399,6 +433,13 @@ func _finish() -> void:
 			if stars < 3:
 				notes.append("Rejoue pour avoir 3 étoiles !" if not _hinted else "L'ampoule t'a aidé : 2 étoiles maximum.")
 			t.tween_callback(_win.open.bind("Défi réussi !", stars, info, notes, "Rejouer", "Menu"))
+		"custom":
+			if stars < 3:
+				notes.append("Fais l'objectif pour avoir 3 étoiles !")
+			else:
+				notes.append("Ton niveau est prêt. Fais-le essayer à quelqu'un !")
+			Save.creation_won(_index)
+			t.tween_callback(_win.open.bind(cheer, stars, info, notes, "Rejouer", "Retour"))
 		"dream":
 			var perfect: bool = _moves <= Levels.goal(_level)
 			var regained := perfect and _run.lives < DreamRun.LIVES
@@ -497,7 +538,44 @@ func _on_restart_pressed() -> void:
 	if _mode == "dream" and _moves > 0 and not _board.won and not _board.lost and not _lose_life():
 		_game_over()
 		return
+	if _moves > 0 and not _board.won and not _board.lost:
+		_remember()  # a restart by mistake can be undone
 	_restart()
+
+
+# --- Undo: one move back, even out of a hole or after a restart --------------
+
+func _remember() -> void:
+	if _run != null:
+		return  # endless runs are played without a net
+	_history.append({"board": _board.clone(), "moves": _moves, "pushes": _pushes, "hinted": _hinted})
+	if _history.size() > MAX_UNDO:
+		_history.pop_front()
+	_bar.set_undo_enabled(true)
+
+
+func _on_undo() -> void:
+	if _history.is_empty() or _board.won or _win.visible:
+		return
+	if _fall_tween:
+		_fall_tween.kill()
+	var past: Dictionary = _history.pop_back()
+	var same_room: bool = _board.room_index() == past.board.room_index()
+	_board = past.board
+	_moves = past.moves
+	_pushes = past.pushes
+	_hinted = _hinted or past.hinted
+	_tries += 1  # a "stuck" answer about the move undone is void
+	_stuck = false
+	_view.rewind(_board)
+	if not same_room:
+		_layout()
+	_tint.snap(TINTS[_board.tint])
+	_bar.set_tint(_board.tint)
+	_bar.set_items(_board.items)
+	_bar.set_moves(_moves, Levels.goal(_level))
+	_bar.set_undo_enabled(not _history.is_empty())
+	Sfx.play("undo")
 
 
 func _on_win_left() -> void:
@@ -505,6 +583,8 @@ func _on_win_left() -> void:
 	if _run != null:
 		menu_requested.emit()
 	else:
+		_history.clear()
+		_bar.set_undo_enabled(false)
 		_restart()
 
 
@@ -512,7 +592,7 @@ func _on_win_right() -> void:
 	Sfx.play("ui")
 	if _over:
 		retry_requested.emit()
-	elif _mode == "daily":
+	elif _mode in ["daily", "custom"]:
 		menu_requested.emit()
 	else:
 		next_requested.emit()

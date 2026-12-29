@@ -1,6 +1,6 @@
 # Politique de confidentialité — Don't Trust Your Eyes
 
-*Dernière mise à jour : 28 octobre 2026*
+*Dernière mise à jour : 20 décembre 2026*
 
 Don't Trust Your Eyes est un jeu de réflexion pour enfants. Il est conçu pour ne **rien collecter**.
 
@@ -16,7 +16,7 @@ Don't Trust Your Eyes est un jeu de réflexion pour enfants. Il est conçu pour 
 
 ## Ce qui reste sur l'appareil
 
-La progression (niveaux finis, étoiles, costumes, records) et les réglages (son, musique, vibrations) sont enregistrés **uniquement sur l'appareil**, dans le stockage privé de l'application. Ces données ne quittent jamais l'appareil. Elles sont effacées quand on désinstalle le jeu.
+La progression (niveaux finis, étoiles, costumes, records), les niveaux dessinés dans l'atelier et les réglages (son, musique, vibrations, affichage) sont enregistrés **uniquement sur l'appareil**, dans le stockage privé de l'application. Ces données ne quittent jamais l'appareil. Elles sont effacées quand on désinstalle le jeu.
 
 ## Autorisations
 

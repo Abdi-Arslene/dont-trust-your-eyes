@@ -3,15 +3,20 @@ extends SceneTree
 ## and secret flag in levels.json match what the solver finds.
 ##   godot --headless --import            (once, registers class names)
 ##   godot --headless -s tests/run_tests.gd
+## Parts can run side by side: add `-- rules`, `-- generator` or `-- levels 1/4` (a quarter of them).
 
 var _failures := 0
 
 
 func _init() -> void:
-	_test_rules()
-	_test_solver()
-	_test_levels()
-	_test_generator()
+	var part := OS.get_cmdline_user_args()
+	if part.is_empty() or part[0] == "rules":
+		_test_rules()
+		_test_solver()
+	if part.is_empty() or part[0] == "levels":
+		_test_levels(part[1] if part.size() > 1 else "1/1")
+	if part.is_empty() or part[0] == "generator":
+		_test_generator()
 	print("\n%s" % ("ALL TESTS PASSED" if _failures == 0 else "%d FAILURE(S)" % _failures))
 	quit(1 if _failures else 0)
 
@@ -202,6 +207,54 @@ func _test_rules() -> void:
 	_check(_board(["#######", "#.m@.D#", "#######"]).state_key() != _board(["#######", "#m.@.D#", "#######"]).state_key(), "the reflection is part of the state")
 
 
+	b = _board(["######", "#@qho#", "#.f..#", "######"])
+	_check(b.move(Vector2i.RIGHT) == ["step", "shrink"] and b.small, "the potion makes Pico tiny")
+	_check(b.move(Vector2i.RIGHT) == ["step"] and b.pos == Vector2i(3, 1), "tiny, he fits in a mouse hole")
+	_check(b.move(Vector2i.RIGHT) == ["too_small"], "but he cannot push crates")
+	b.move(Vector2i.DOWN)
+	b.move(Vector2i.LEFT)
+	_check("crumble" not in b.move(Vector2i.LEFT) and b.cell(Vector2i(2, 2)) == Board.FRAGILE, "he is too light to break the cracked floor")
+	b.move(Vector2i.UP)
+	_check("grow" in b.move(Vector2i.RIGHT) and not b.small, "the potion makes him big again")
+	_check(b.move(Vector2i.RIGHT) == ["too_big"], "too big for a mouse hole")
+	b = _board(["######", "#@qpg#", "######"])
+	b.move(Vector2i.RIGHT)
+	_check(b.move(Vector2i.RIGHT) == ["step"] and not b.gates_open(), "tiny, he is too light for a button")
+	_check(_board(["#####", "#@q.#", "#####"]).state_key() != b.state_key(), "his size is part of the state")
+
+	b = _board(["###T##", "#@...#", "T....#", "######"])
+	_check(b.shy_door() == Vector2i(3, 0) and b.cell(Vector2i(0, 2)) == Board.SHY, "the shy door starts at its first spot")
+	b.move(Vector2i.RIGHT)
+	b.move(Vector2i.RIGHT)
+	_check(b.move(Vector2i.UP) == ["step", "win"], "coming from the side, you catch it")
+	b = _board(["###T##", "#..@.#", "T....#", "######"])
+	b.move(Vector2i.DOWN)
+	_check("shy" in b.move(Vector2i.UP) and b.shy_door() == Vector2i(0, 2), "look at it and it runs to its next spot")
+	_check(b.move(Vector2i.UP) == ["bump"], "an empty spot is a wall")
+	b = _board(["###T##", "#....#", "T.o..#", "#.@..#", "######"])
+	b._door = b._layout.shy.find(Vector3i(0, 2, 0))
+	b.move(Vector2i.LEFT)
+	b.move(Vector2i.UP)
+	_check(b.move(Vector2i.LEFT) == ["step", "win"], "it does not see you come from below")
+
+	b = _board(["#######", "#z..@.#", "#######"])
+	_check(b.move(Vector2i.RIGHT) == ["step", "creep"] and b.has_sheep(Vector2i(2, 1)), "a dust sheep creeps up behind your back")
+	_check(b.move(Vector2i.LEFT) == ["step"] and b.has_sheep(Vector2i(2, 1)), "it stays still while you look at it")
+	b.move(Vector2i.UP)
+	b.move(Vector2i.UP)
+	_check(b.lost, "touched by a sheep: you sneeze")
+	b = _board(["#####", "#z@.#", "#####"])
+	_check("sneeze" in b.move(Vector2i.LEFT) and b.lost, "walking into a sheep is no better")
+	b = _board(["######", "#z_.@#", "######"])
+	b.move(Vector2i.RIGHT)
+	_check(b.has_sheep(Vector2i(1, 1)), "sheep do not fall into holes")
+	b = _board(["########", "#zp.@#g#", "########"])
+	_check("gates_open" in b.move(Vector2i.RIGHT) and b.gates_open(), "a sheep presses buttons")
+	b = _board(["#######", "#@oz..#", "#######"])
+	_check(b.move(Vector2i.RIGHT) == ["crate_blocked"], "a crate cannot squash a sheep")
+	_check(_board(["#####", "#z.@#", "#####"]).state_key() != _board(["#####", "#.z@#", "#####"]).state_key(), "sheep are part of the state")
+
+
 ## A dead end behind cracked floor: once in, the door is out of reach.
 func _stuck_after_crumble() -> Board:
 	var b := _board(["#######", "#D.@f.#", "#######"])
@@ -226,8 +279,10 @@ func _test_solver() -> void:
 	_check(not Skins.is_unlocked(rainbow, {}) and Skins.is_unlocked(rainbow, {"seen": {"rainbow": true}}), "an earned costume stays earned when levels are added")
 
 
-func _test_levels() -> void:
+func _test_levels(share: String) -> void:
 	print("Levels")
+	var which := int(share.get_slice("/", 0)) - 1
+	var shares := int(share.get_slice("/", 1))
 	var levels := Levels.all()
 	var ids := {}
 	for i in levels.size():
@@ -235,6 +290,8 @@ func _test_levels() -> void:
 		var name := "level %d (%s)" % [i + 1, level.id]
 		_check(not ids.has(level.id), name + " has a unique id")
 		ids[level.id] = true
+		if i % shares != which:
+			continue
 		var starts := 0
 		for r in level.rooms:
 			for line in level.rooms[r]:

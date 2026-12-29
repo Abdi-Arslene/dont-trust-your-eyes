@@ -33,6 +33,10 @@ const SPRING := "j"  # bounces Pico over the next cell (a hole, a crate, a gate.
 const GEM := "*"  # a gem lying there: Pico (or his reflection) takes it by walking on it
 const TREASURE := "G"  # the treasure door: a door once every gem of the level is taken, a wall before
 const TWIN := "m"  # where Pico's reflection starts: it moves like him, but left and right swapped
+const SHY := "T"  # a spot of the shy door: it is a real door in one spot, a wall in the others
+const SHEEP := "z"  # a dust sheep: creeps towards Pico while he is not looking at it
+const POTION := "q"  # walking on it makes Pico tiny, or big again
+const MOUSE_HOLE := "h"  # a hole in the wall: only a tiny Pico fits through
 
 const ARROWS := {"^": Vector2i.UP, ">": Vector2i.RIGHT, "v": Vector2i.DOWN, "<": Vector2i.LEFT}
 const ARROW_ORDER := ["^", ">", "v", "<"]  # clockwise
@@ -41,6 +45,7 @@ const TINT_CODES := {"white": 0, "red": 1, "blue": 2}
 const PICKUPS := {PLANK: "plank", KEY: "key"}  # cell -> item it gives
 const BELTS := {"N": Vector2i.UP, "E": Vector2i.RIGHT, "S": Vector2i.DOWN, "W": Vector2i.LEFT}  # conveyor belts
 const TWIN_GROUND := [FLOOR, FILLED, BRIDGE, PLATE, GEM, VOID]  # where the reflection walks (it falls into holes)
+const SHEEP_GROUND := [FLOOR, FILLED, BRIDGE, PLATE, GEM]  # where dust sheep walk (never into a hole)
 const MAX_CARRY := 64  # a ride on belts, ice and springs never lasts longer (belts in a loop)
 const CRATE_GROUND := [FLOOR, FILLED, BRIDGE, ICE, PLATE, VOID]  # where a crate can be pushed (and open gates)
 
@@ -62,6 +67,9 @@ var _crates: Dictionary  # Vector3i -> true
 var switched := false  # flipped by every switch Pico steps on
 var twin := Vector2i(-1, -1)  # the reflection, in its own room (see Layout.twin_room)
 var twin_facing := Vector2i.DOWN
+var small := false  # tiny Pico: fits in mouse holes and is light, but too weak for crates and buttons
+var _door := 0  # the spot of Layout.shy where the shy door is now
+var _sheep: Array[Vector3i] = []  # in level order: they move one after the other
 
 
 ## The level as loaded. Positions are Vector3i(x, y, room index).
@@ -73,6 +81,7 @@ class Layout:
 	var plates: Array[Vector3i] = []
 	var exits: Array[Vector2i] = []  # cells that are or may become doors (one room, no ice), for estimate()
 	var gems: Array[Vector3i] = []
+	var shy: Array[Vector3i] = []  # the spots of the shy door, clockwise: the order it flees in
 	var twin_room := -1  # the room of Pico's reflection, -1 if there is none
 	var fast := false  # ice, belts or springs: one action may move several cells
 
@@ -102,6 +111,11 @@ static func from_level(level: Dictionary) -> Board:
 				elif ch == CRATE:
 					b._crates[at] = true
 					ch = FLOOR
+				elif ch == SHEEP:
+					b._sheep.append(at)
+					ch = FLOOR
+				elif ch == SHY:
+					l.shy.append(at)
 				elif ARROWS.has(ch):
 					l.stair_at[at] = l.stairs.size()
 					l.stairs.append(at)
@@ -120,11 +134,18 @@ static func from_level(level: Dictionary) -> Board:
 		l.grids.append(grid)
 	b.items.assign(level.get("items", []))
 	assert(found_start, "level has no start '@'")
+	if l.shy.size() > 1:
+		var center := Vector2.ZERO
+		for at in l.shy:
+			center += Vector2(at.x, at.y) / l.shy.size()
+		var first := l.shy[0]  # the door starts at the first spot of the grid, in reading order
+		l.shy.sort_custom(func(m, n): return (Vector2(m.x, m.y) - center).angle() < (Vector2(n.x, n.y) - center).angle())
+		b._door = l.shy.find(first)
 	if l.grids.size() == 1 and not l.fast:
 		for y in l.grids[0].size():
 			var row: PackedStringArray = l.grids[0][y]
 			for x in row.size():
-				if row[x] in [DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE]:
+				if row[x] in [DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE, SHY]:
 					l.exits.append(Vector2i(x, y))
 	return b
 
@@ -146,11 +167,14 @@ func clone() -> Board:
 	b.switched = switched
 	b.twin = twin
 	b.twin_facing = twin_facing
+	b.small = small
+	b._door = _door
+	b._sheep = _sheep.duplicate()
 	return b
 
 
 ## Everything that can change, packed: two boards with the same key behave the same.
-## Facing only matters to stairs (what you look at stays still).
+## Facing only matters after the move, through what was looked at: to stairs (they stay still).
 func state_key() -> PackedInt32Array:
 	var dir := facing if not _layout.stairs.is_empty() else Vector2i.ZERO
 	var key := PackedInt32Array([_ri, pos.x, pos.y, dir.x, dir.y, TINT_CODES[tint], items.size()])
@@ -166,6 +190,9 @@ func state_key() -> PackedInt32Array:
 	key.append(int(switched))
 	key.append(twin.x)
 	key.append(twin.y)
+	key.append(int(small) + 2 * _door)
+	for sheep in _sheep:
+		key.append((sheep.z << 16) | (sheep.y << 8) | sheep.x)
 	for t in _turns:
 		key.append(t)
 	return key
@@ -192,6 +219,8 @@ func cell(p: Vector2i, in_room: String = "") -> String:
 	var at := Vector3i(p.x, p.y, ri)
 	if _over.has(at):
 		return _over[at]
+	if grid[p.y][p.x] == SHY and _layout.shy[_door] == at:
+		return DOOR
 	if _layout.stair_at.has(at):
 		return ARROW_ORDER[_turns[_layout.stair_at[at]]]
 	return grid[p.y][p.x]
@@ -254,9 +283,14 @@ func gates_open() -> bool:
 			continue
 		any = true
 		var p := Vector2i(plate.x, plate.y)
-		if not (_crates.has(plate) or p == pos or (plate.z == _layout.twin_room and p == twin)):
+		if not presses(p):
 			return false
 	return any
+
+
+## Is something heavy enough standing on this button? Tiny Pico is too light.
+func presses(p: Vector2i) -> bool:
+	return has_crate(p) or (p == pos and not small) or _twin_at(p) or has_sheep(p)
 
 
 ## The screen colour decides what a swipe means.
@@ -280,7 +314,7 @@ func move(swipe: Vector2i) -> Array[String]:
 	last_push = []
 	crumbled = Vector2i(-1, -1)
 	var left := Vector3i(pos.x, pos.y, _ri)
-	var on_fragile := cell(pos) == FRAGILE
+	var on_fragile := cell(pos) == FRAGILE and not small  # tiny Pico is too light to break it
 	var with_twin := twin_here()
 	var moved := _step(dir, events)
 	var went := moved
@@ -303,6 +337,9 @@ func move(swipe: Vector2i) -> Array[String]:
 		events.append("crumble")
 	if with_twin and twin_here() and not (won or lost):
 		_move_twin(Vector2i(-dir.x, dir.y), events)
+	if not (won or lost):
+		_move_sheep(events)
+		_scare_door(events)
 	_turn_unwatched_arrows()
 	return events
 
@@ -323,11 +360,15 @@ func _step(dir: Vector2i, events: Array[String], ride := "", reach := 1) -> bool
 		events.append("twin_bump")
 		return false
 	if has_crate(target):
+		if small:
+			if not quiet:
+				events.append("too_small")
+			return false
 		if ride == "belt" or not _push_crate(target, dir, events):
 			if not quiet:
 				events.append("crate_blocked")
 			return false
-	elif ch == WALL:
+	elif ch == WALL or ch == SHY:
 		if not quiet:
 			events.append("bump")
 		return false
@@ -360,6 +401,9 @@ func _step(dir: Vector2i, events: Array[String], ride := "", reach := 1) -> bool
 	elif is_raised(ch):
 		events.append("block")
 		return false
+	elif ch == MOUSE_HOLE and not small:
+		events.append("too_big")
+		return false
 	elif ch == GATE and not gates_open():
 		events.append("gate_closed")
 		return false
@@ -370,7 +414,10 @@ func _step(dir: Vector2i, events: Array[String], ride := "", reach := 1) -> bool
 	var was_pressed := gates_open()
 	pos = target
 	events.append({"": "step", "slide": "slide", "hop": "hop", "belt": "belt"}[ride])
-	if ch == FAKE_WALL:
+	if has_sheep(target):
+		lost = true
+		events.append("sneeze")
+	elif ch == FAKE_WALL:
 		events.append("fake_wall")
 	elif ch == VOID:
 		lost = true
@@ -387,6 +434,9 @@ func _step(dir: Vector2i, events: Array[String], ride := "", reach := 1) -> bool
 	elif ch == SWITCH:
 		switched = not switched
 		events.append("toggle")
+	elif ch == POTION:
+		small = not small
+		events.append("shrink" if small else "grow")
 	elif PICKUPS.has(ch):
 		items.append(PICKUPS[ch])
 		_set_cell(target, FLOOR)
@@ -420,7 +470,7 @@ func _push_crate(at: Vector2i, dir: Vector2i, events: Array[String]) -> bool:
 
 
 func _crate_can_enter(p: Vector2i) -> bool:
-	if has_crate(p) or p == pos or _twin_at(p):
+	if has_crate(p) or p == pos or _twin_at(p) or has_sheep(p):
 		return false
 	var ch := cell(p)
 	return ch in CRATE_GROUND or (ch == GATE and gates_open())
@@ -442,7 +492,7 @@ func is_raised(ch: String) -> bool:
 
 
 static func is_opaque(ch: String) -> bool:
-	return ch in [WALL, FAKE_WALL, CRACKED_WALL, DOOR, PAINTED_DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE] or ch.is_valid_int()
+	return ch in [WALL, FAKE_WALL, CRACKED_WALL, DOOR, PAINTED_DOOR, CHALK_DOOR, LOCKED_DOOR, TREASURE, SHY, MOUSE_HOLE] or ch.is_valid_int()
 
 
 # --- Gems and the treasure door ------------------------------------------------
@@ -488,7 +538,7 @@ func _move_twin(dir: Vector2i, events: Array[String]) -> void:
 	var target := twin + dir
 	var ch := cell(target, _layout.names[_layout.twin_room])
 	var walkable := ch in TWIN_GROUND or (ch == GATE and gates_open()) or ((ch == YELLOW or ch == PURPLE) and not is_raised(ch))
-	if not walkable or target == pos or has_crate(target):
+	if not walkable or target == pos or has_crate(target) or has_sheep(target):
 		return
 	var was_pressed := gates_open()
 	twin = target
@@ -501,6 +551,84 @@ func _move_twin(dir: Vector2i, events: Array[String]) -> void:
 		_take_gem(Vector3i(target.x, target.y, _layout.twin_room), "twin_gem", events)
 	if gates_open() != was_pressed:
 		events.append("gates_open" if gates_open() else "gates_shut")
+
+
+# --- Dust sheep: they creep up while nobody watches ------------------------------
+
+func has_sheep(p: Vector2i) -> bool:
+	return not _sheep.is_empty() and Vector3i(p.x, p.y, _ri) in _sheep
+
+
+## Sheep of the current room, as [index, cell]: the index never changes, to animate them.
+func sheep_here() -> Array:
+	var found := []
+	for i in _sheep.size():
+		if _sheep[i].z == _ri:
+			found.append([i, Vector2i(_sheep[i].x, _sheep[i].y)])
+	return found
+
+
+## Each sheep of the room Pico is not looking at takes one step towards him, along the
+## longer side first (left or right when equal). Touching him makes him sneeze: lost.
+func _move_sheep(events: Array[String]) -> void:
+	if _sheep.is_empty():
+		return
+	var seen := watched_cells()
+	var was_pressed := gates_open()
+	for i in _sheep.size():
+		var at := Vector2i(_sheep[i].x, _sheep[i].y)
+		if _sheep[i].z != _ri or at in seen:
+			continue
+		var gap := pos - at
+		var ways := [Vector2i(signi(gap.x), 0), Vector2i(0, signi(gap.y))]
+		if absi(gap.y) > absi(gap.x):
+			ways.reverse()
+		for way: Vector2i in ways:
+			if way == Vector2i.ZERO or not _sheep_can_enter(at + way):
+				continue
+			_sheep[i] = Vector3i(at.x + way.x, at.y + way.y, _ri)
+			if not "creep" in events:
+				events.append("creep")
+			break
+		if has_sheep(pos):
+			lost = true
+			events.append("sneeze")
+			return
+	if gates_open() != was_pressed:
+		events.append("gates_open" if gates_open() else "gates_shut")
+
+
+func _sheep_can_enter(p: Vector2i) -> bool:
+	if has_crate(p) or has_sheep(p) or _twin_at(p):
+		return false
+	var ch := cell(p)
+	return ch in SHEEP_GROUND or (ch == GATE and gates_open()) or ((ch == YELLOW or ch == PURPLE) and not is_raised(ch))
+
+
+# --- The shy door: look at it and it runs to its next spot ------------------------
+
+func has_shy_door() -> bool:
+	return not _layout.shy.is_empty()
+
+
+## Where the shy door is, (-1, -1) when it is not in this room.
+func shy_door() -> Vector2i:
+	if _layout.shy.is_empty() or _layout.shy[_door].z != _ri:
+		return Vector2i(-1, -1)
+	return Vector2i(_layout.shy[_door].x, _layout.shy[_door].y)
+
+
+## After the move: is the shy door at the end of Pico's gaze? Then it flees. So it can
+## only be caught from the side: step beside it looking elsewhere, then turn and walk in.
+func _scare_door(events: Array[String]) -> void:
+	if _layout.shy.size() < 2:
+		return
+	var p := pos + facing
+	while not is_opaque(cell(p)) and not has_crate(p) and not is_raised(cell(p)):
+		p += facing
+	if p == shy_door() and not has_crate(p):
+		_door = (_door + 1) % _layout.shy.size()
+		events.append("shy")
 
 
 ## Stairs you are not looking at turn a quarter clockwise, in every room.

@@ -1,11 +1,12 @@
 class_name TopBar
 extends VBoxContainer
 ## Level header. Row 1: levels, title, hint eye, restart.
-## Row 2: what Pico carries (picked up in the level), and the move counter.
+## Row 2: the colour rule in force, what Pico carries (picked up in the level), and the move counter.
 
 signal menu_pressed
 signal hint_pressed
 signal restart_pressed
+signal undo_pressed
 
 const HEIGHT := 84.0 + 10.0 + 76.0
 
@@ -13,6 +14,9 @@ var _title := Label.new()
 var _moves := Label.new()
 var _items := HBoxContainer.new()
 var _hint := IconButton.new("hint")
+var _undo := IconButton.new("undo")
+var _tint := Control.new()  # the sign of the colour in force: reversed, or a quarter turn
+var _tint_name := "white"
 var _pulse: Tween
 var _lives := Control.new()  # dreams: one heart per life; survival: the energy gauge
 var _life_count := 0
@@ -32,17 +36,25 @@ func _ready() -> void:
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_title.add_theme_font_size_override("font_size", 30)
+	_title.add_theme_font_size_override("font_size", 28)
 	row.add_child(_title)
 	_hint.pressed.connect(hint_pressed.emit)
 	row.add_child(_hint)
+	_undo.pressed.connect(undo_pressed.emit)
+	row.add_child(_undo)
 	var restart := IconButton.new("restart")
 	restart.pressed.connect(restart_pressed.emit)
 	row.add_child(restart)
+	for button in [menu, _hint, _undo, restart]:
+		button.custom_minimum_size.x = 74
 	add_child(row)
 
 	var row2 := HBoxContainer.new()
 	row2.custom_minimum_size.y = ItemChip.SIZE.y
+	_tint.custom_minimum_size = Vector2(ItemChip.SIZE.y + 10.0, ItemChip.SIZE.y)
+	_tint.draw.connect(_draw_tint)
+	_tint.hide()
+	row2.add_child(_tint)
 	_items.add_theme_constant_override("separation", 8)
 	_items.size_flags_horizontal = SIZE_EXPAND_FILL
 	row2.add_child(_items)
@@ -65,8 +77,26 @@ func set_ink(color: Color) -> void:
 	_moves.add_theme_color_override("font_color", color)
 
 
-func set_hint_visible(on: bool) -> void:
+func set_help_visible(on: bool) -> void:
 	_hint.visible = on
+	_undo.visible = on
+
+
+func set_undo_enabled(on: bool) -> void:
+	_undo.disabled = not on
+	_undo.queue_redraw()
+
+
+func set_tint(tint: String) -> void:
+	_tint_name = tint
+	_tint.visible = tint != "white"
+	_tint.queue_redraw()
+
+
+func _draw_tint() -> void:
+	var c := Vector2(ItemChip.SIZE.y, ItemChip.SIZE.y) / 2.0
+	_tint.draw_circle(c, c.y - 4.0, BoardView.PAINT_COLORS[_tint_name.left(1)], true, -1.0, true)
+	BoardView.draw_tint_sign(_tint, _tint_name, c, c.y * 0.5, Color.WHITE)
 
 
 func set_energy(energy: int, full: int) -> void:

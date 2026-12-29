@@ -1,9 +1,9 @@
 class_name SettingsPanel
 extends Control
-## Settings over the menu: sound, music, vibrations. Tap outside to close.
+## Settings over the menu: sound, music, vibrations, bigger text, calmer effects. Tap outside to close.
 
 const C_ON := Color("2ec27e")
-const SETTINGS := [["sound", "Son"], ["music", "Musique"], ["haptics", "Vibrations"]]
+const SETTINGS := [["sound", "Son"], ["music", "Musique"], ["haptics", "Vibrations"], ["big_text", "Grand texte"], ["calm", "Moins d'effets"]]
 
 
 func _ready() -> void:

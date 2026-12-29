@@ -1,7 +1,7 @@
 class_name Menu
 extends Control
 ## Title screen: Pico, Filou telling fibs, the four ways to play
-## (story, daily challenge, endless dreams, survival), levels, costumes, settings.
+## (story, daily challenge, endless dreams, survival), levels, workshop, costumes, settings.
 
 signal play_pressed
 signal daily_pressed
@@ -9,6 +9,7 @@ signal dreams_pressed
 signal survival_pressed
 signal levels_pressed
 signal collection_pressed
+signal workshop_pressed
 
 const LINES := [
 	"~Ce jeu est super facile !",
@@ -34,6 +35,7 @@ var _glitch_in := 2.0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	Sfx.set_music("house")
 	var levels := Levels.all()
 	var done := levels.filter(func(l): return Save.is_done(l.id)).size()
 	var modes_open := Save.is_done(levels[MODES_AFTER - 1].id)
@@ -100,7 +102,7 @@ func _ready() -> void:
 	box.add_child(stats)
 
 	var story := ModeCard.new("door", Look.GOLD)
-	var next: int = Save.first_unfinished()
+	var next: int = Save.next_level()
 	if done == levels.size():
 		story.title = "Histoire"
 		story.subtitle = "Finie ! Rejoue pour les étoiles"
@@ -148,13 +150,21 @@ func _ready() -> void:
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
-	for entry in [["Niveaux", levels_pressed], ["Costumes", collection_pressed]]:
+	for entry in [["Niveaux", levels_pressed], ["Atelier", workshop_pressed], ["Costumes", collection_pressed]]:
 		var button := Button.new()
 		button.text = entry[0]
 		button.custom_minimum_size.y = 88
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
-		button.add_theme_font_size_override("font_size", 30)
-		button.pressed.connect(_click.bind(entry[1]))
+		button.add_theme_font_size_override("font_size", 27)
+		for state in ["normal", "hover", "pressed"]:  # three words on one line: slimmer margins
+			var slim: StyleBoxFlat = get_theme_stylebox(state, "Button").duplicate()
+			slim.set_content_margin_all(8)
+			button.add_theme_stylebox_override(state, slim)
+		if entry[0] == "Atelier" and not modes_open:
+			button.modulate.a = 0.6
+			button.pressed.connect(_tease)
+		else:
+			button.pressed.connect(_click.bind(entry[1]))
 		row.add_child(button)
 	var settings := IconButton.new("gear")
 	settings.custom_minimum_size = Vector2(88, 88)
@@ -190,12 +200,16 @@ func _click(target: Signal) -> void:
 
 func _on_mode(card: ModeCard, target: Signal) -> void:
 	if card.locked:
-		Sfx.play("giggle")
-		Sfx.vibrate(12)
-		_filou.set_mood("laugh")
-		_speech.say("Hi hi ! C'est fermé. Finis d'abord le niveau 6 !")
+		_tease()
 		return
 	_click(target)
+
+
+func _tease() -> void:
+	Sfx.play("giggle")
+	Sfx.vibrate(12)
+	_filou.set_mood("laugh")
+	_speech.say("Hi hi ! C'est fermé. Finis d'abord le niveau 6 !")
 
 
 func _on_settings() -> void:

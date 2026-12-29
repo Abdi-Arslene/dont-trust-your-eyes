@@ -38,12 +38,13 @@ func _exit_tree() -> void:
 
 func _show_menu() -> void:
 	var menu := Menu.new()
-	menu.play_pressed.connect(func(): _play(Save.first_unfinished()))
+	menu.play_pressed.connect(func(): _play(Save.next_level()))
 	menu.daily_pressed.connect(_start_daily)
 	menu.dreams_pressed.connect(_start_dreams.bind(false))
 	menu.survival_pressed.connect(_start_dreams.bind(true))
 	menu.levels_pressed.connect(_show_levels)
 	menu.collection_pressed.connect(_show_collection)
+	menu.workshop_pressed.connect(_show_workshop)
 	_swap(menu)
 
 
@@ -58,6 +59,31 @@ func _show_collection() -> void:
 	var collection := Collection.new()
 	collection.back_pressed.connect(_show_menu)
 	_swap(collection)
+
+
+# --- Workshop: levels made by the player --------------------------------------
+
+func _show_workshop() -> void:
+	var workshop := Workshop.new()
+	workshop.back_pressed.connect(_show_menu)
+	workshop.edit_pressed.connect(_edit)
+	workshop.play_pressed.connect(_play_creation.bind(false))
+	_swap(workshop)
+
+
+func _edit(index: int) -> void:
+	var editor := Editor.new()
+	editor.index = index
+	editor.back_pressed.connect(_show_workshop)
+	editor.play_pressed.connect(_play_creation.bind(true))
+	_swap(editor)
+
+
+func _play_creation(index: int, from_editor: bool) -> void:
+	var game := Game.new()
+	game.setup(Save.creations[index], index, "custom")
+	game.menu_requested.connect(_edit.bind(index) if from_editor else _show_workshop)
+	_swap(game)
 
 
 func _play(index: int) -> void:

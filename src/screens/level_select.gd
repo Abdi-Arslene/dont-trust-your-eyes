@@ -5,6 +5,8 @@ extends Control
 signal level_chosen(index: int)
 signal back_pressed
 
+const COLUMNS := 6  # the longest chapters fit on one line
+
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -36,31 +38,56 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER  # it would cover the last column
 	column.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = SIZE_EXPAND_FILL
 	list.add_theme_constant_override("separation", 12)
 	scroll.add_child(list)
 
+	var next := Save.next_level()
+	var here: Control
 	for chapter in Levels.chapters():
+		var heading := HBoxContainer.new()
 		var label := Label.new()
 		label.text = chapter[0]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		label.add_theme_font_size_override("font_size", 28)
 		label.add_theme_color_override("font_color", Color(1, 1, 1, 0.9))
-		list.add_child(label)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
+		heading.add_child(label)
+		var earned := 0
+		for i in chapter[1]:
+			earned += Save.stars_of(Levels.all()[i].id)
+		if earned > 0:
+			var tally := Label.new()
+			var full: bool = earned == chapter[1].size() * 3
+			tally.text = "Parfait !" if full else "%d / %d" % [earned, chapter[1].size() * 3]
+			tally.add_theme_font_size_override("font_size", 24)
+			tally.add_theme_color_override("font_color", Look.GOLD if full else Color(1, 1, 1, 0.7))
+			heading.add_child(tally)
+		list.add_child(heading)
+		if next in chapter[1]:
+			here = heading
+		var row := GridContainer.new()
+		row.columns = COLUMNS
+		row.add_theme_constant_override("h_separation", 10)
+		row.add_theme_constant_override("v_separation", 10)
 		for i in chapter[1]:
 			var button := LevelButton.new(i)
 			button.size_flags_horizontal = SIZE_EXPAND_FILL
 			button.pressed.connect(_on_level.bind(i))
+			button.is_next = i == next
 			row.add_child(button)
-		for i in 4 - chapter[1].size():  # keep columns aligned between chapters
+		for i in COLUMNS - chapter[1].size():  # keep columns aligned between chapters
 			var filler := Control.new()
-			filler.custom_minimum_size.x = 130
+			filler.custom_minimum_size.x = LevelButton.WIDTH
 			filler.size_flags_horizontal = SIZE_EXPAND_FILL
 			row.add_child(filler)
 		list.add_child(row)
+	if here:  # open the list where the player is, not at level 1
+		await get_tree().process_frame
+		await get_tree().process_frame
+		scroll.scroll_vertical = int(here.position.y - scroll.size.y * 0.3)
 
 
 func _on_level(index: int) -> void:

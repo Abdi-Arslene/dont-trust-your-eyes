@@ -55,21 +55,22 @@ func _ready() -> void:
 		"Grrr... Tu as franchi ma dernière porte !",
 		"~Bon. Je n'ai jamais menti, de toute façon.",
 		score,
-		"Mais j'ai encore des farces : un lac gelé, des ressorts, un reflet... Hi hi !",
+		"Mais j'ai encore des farces : un lac gelé, des ressorts, des potions... Hi hi !",
 		"Et mes rêves sans fin t'attendent. Reviens jouer !",
 	]
 	if final:
 		lines = [
-			"Grrr... Même mon château n'a pas marché !",
+			"C'est fini. Je n'ai plus une seule farce. Plus rien !",
 			"~Je t'ai laissé gagner. Exprès.",
 			score,
-			"Mes vieux niveaux cachent encore des passages secrets... Hi hi !",
-			"Et mes rêves sans fin t'attendent. Reviens jouer !",
+			"Pico... Tu veux bien être mon ami ? Promis, je ne mens pas.",
+			"À toi d'inventer des farces : mon atelier est à toi !",
 		]
 	var t := create_tween()
 	for line in lines:
 		t.tween_callback(narrator.say.bind(line))
 		t.tween_interval(3.4)
 	t.tween_callback(filou.set_mood.bind("laugh", 99.0))
+	t.tween_callback(Sfx.play.bind("giggle"))
 	t.tween_property(menu, "modulate:a", 1.0, 0.6)
 	Sfx.play("secret")

@@ -28,10 +28,10 @@ C'est le moteur viral du jeu : « ce mur était traversable depuis le niveau 1 �
 
 ## 3. Accessibilité (rapide et important)
 
-- **Daltonisme** : rouge et bleu ne sont distingués que par la couleur. Ajoute un symbole dans un coin de l'écran (⇄ pour inversé, ↻ pour quart de tour), et sur les taches de peinture.
-- **Réduire les animations** : un réglage qui coupe tremblements et particules (certains joueurs sont sensibles).
-- **Taille du texte** du narrateur : réglable.
-- **Annuler le dernier coup** : moins frustrant que tout recommencer. Attention, ça change la difficulté des escaliers ; à tester avant de l'activer partout.
+- **Daltonisme** : fait. Les flaques et le haut de l'écran portent un signe (flèches opposées, flèche qui tourne).
+- **Réduire les animations** : fait (réglage « Moins d'effets »).
+- **Taille du texte** du narrateur : fait (réglage « Grand texte »).
+- **Annuler le dernier coup** : fait, sans limite, sauf dans les rêves et la survie.
 
 ## 4. Langues
 
@@ -63,12 +63,12 @@ Recommandé : **gratuit + déblocage unique**, acheté par un parent, derrière 
 
 Le format JSON et le solveur permettent d'ajouter des niveaux vite. Idées de mécaniques qui gardent le thème :
 
-- **Le reflet** : un double qui bouge en miroir. Lequel est toi ?
+- **Le reflet** : fait (chapitre XIX).
 - **Le menu est un niveau** : le menu pause se met à avoir des murs.
 - **Le faux bouton** : « Rejouer » qui ne recommence pas, ou recommence un autre niveau.
-- **La porte qui fuit** : la porte s'éloigne quand tu la regardes (l'inverse des escaliers).
-- **Le niveau quotidien** : un niveau généré chaque jour, et le solveur garantit qu'il est faisable.
-- **Éditeur de niveaux** pour la communauté : le format est déjà assez simple pour ça, il suffit d'un écran pour dessiner la grille.
+- **La porte qui fuit** : fait, c'est la porte timide (chapitre XXIII).
+- **Le niveau quotidien** : fait (défi du jour).
+- **Éditeur de niveaux** : fait (l'atelier), sans partage en ligne. Partager des niveaux entre enfants demanderait de la modération et changerait les réponses au questionnaire Familles de Google.
 
 ## 8. Technique
 

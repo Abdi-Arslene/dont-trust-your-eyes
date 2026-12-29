@@ -2556,9 +2556,9 @@
       "Commence comme ça : à gauche, en bas, puis 2 fois à gauche."
     ],
     "say": {
-      "start": "Mon trésor ! Ma toute dernière farce ! Personne n'y touche !",
+      "start": "Mon trésor ! Personne n'y touche !",
       "treasure_open": "Non ! Pas mon trésor !",
-      "win": "Grrr... Tu as gagné. Mon château, mon trésor, tout ! Bravo, Pico."
+      "win": "Grrr... Mon trésor ! Attends un peu que je sorte mes potions..."
     },
     "rooms": {
       "main": [
@@ -2571,6 +2571,1125 @@
         "#.*._..##",
         "#.......#",
         "#########"
+      ]
+    }
+  },
+  {
+    "id": "potion",
+    "chapter": "XXII. Les potions",
+    "title": "Toute petite",
+    "par": 11,
+    "hints": [
+      "Bois la potion : Pico devient minuscule et passe dans les trous de souris.",
+      "Commence comme ça : 4 fois à droite."
+    ],
+    "say": {
+      "start": "~Cette potion a un goût de chaussette. N'y touche pas !",
+      "too_big": "Hi hi ! Trop gros pour ce trou de souris !",
+      "shrink": [
+        "Oh non ! Tu es minuscule !",
+        ""
+      ],
+      "win": "Grrr... Une souris de plus dans ma maison."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#@..q..#",
+        "#####h##",
+        "D......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "heavy_button",
+    "chapter": "XXII. Les potions",
+    "title": "Trop léger",
+    "par": 12,
+    "hints": [
+      "Minuscule, tu es trop léger pour les boutons. Retourne sur la potion pour regrandir !",
+      "Commence comme ça : en bas, puis 3 fois à droite."
+    ],
+    "say": {
+      "start": "~Les boutons adorent les tout petits.",
+      "gate_closed": "Hi hi ! La grille est fermée ! Appuie plus fort !",
+      "win": "Grrr... Juste le bon poids."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#@..#..#",
+        "#.q.hq.#",
+        "#...##q#",
+        "#...#.p#",
+        "#####.g#",
+        "######D#"
+      ]
+    }
+  },
+  {
+    "id": "potion_twice",
+    "chapter": "XXII. Les potions",
+    "title": "Petit, grand, petit",
+    "par": 14,
+    "hints": [
+      "Marcher une deuxième fois sur une potion te fait regrandir.",
+      "Commence comme ça : 2 fois à gauche, en bas, puis à droite."
+    ],
+    "say": {
+      "start": "Petit ou grand ? Choisis bien ! Hi hi !",
+      "grow": [
+        "Te revoilà grand !",
+        ""
+      ],
+      "win": "Grrr... Tu changes de taille comme de chaussettes."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#..q.@#",
+        "#.....#",
+        "#####h#",
+        "D..hq.#",
+        "#.....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "little_mover",
+    "chapter": "XXII. Les potions",
+    "title": "Deux potions",
+    "par": 17,
+    "hints": [
+      "Une potion de chaque côté du mur : elles servent toutes les deux.",
+      "Commence comme ça : à droite, en bas, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "J'ai renversé mes potions partout ! Hi hi !",
+      "win": "Grrr... Tu as tout bu !"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.....#",
+        "D..#..#",
+        "#####h#",
+        "#@q#q.#",
+        "#..h.##",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "big_small",
+    "chapter": "XXII. Les potions",
+    "title": "Costaud d'abord",
+    "par": 19,
+    "hints": [
+      "Pousse la caisse quand tu es grand. Minuscule, tu n'as pas assez de force.",
+      "Commence comme ça : 2 fois à gauche, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "~Bois d'abord, réfléchis après !",
+      "too_small": [
+        "Hi hi ! Pousse plus fort, petite puce !",
+        "Trop petit ! Hi hi !"
+      ],
+      "win": "Grrr... Dans le bon ordre, en plus."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#....q#",
+        "#_o.@.#",
+        "#h#####",
+        "#...o.#",
+        "#...q.D",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "cellar",
+    "chapter": "XXII. Les potions",
+    "title": "La cave aux potions",
+    "par": 26,
+    "secret": true,
+    "hints": [
+      "La caisse du fond doit monter jusqu'au bouton. Il faut être grand pour la pousser.",
+      "Commence comme ça : 2 fois en bas, à gauche, puis en bas."
+    ],
+    "say": {
+      "start": "Bienvenue dans ma cave ! On s'y perd ! Hi hi !",
+      "gates_open": "Quoi ? Qui a ouvert ma grille ?",
+      "win": "Grrr... Ma plus belle cave !"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#...#gp#",
+        "#...h.@#",
+        "#....X.#",
+        "#...h.o#",
+        "#...#..#",
+        "Dg..#.q#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "shy",
+    "chapter": "XXIII. Les portes timides",
+    "title": "La porte timide",
+    "par": 6,
+    "hints": [
+      "La porte s'enfuit quand tu la regardes. Arrive à côté d'elle en regardant ailleurs, puis entre !",
+      "Commence comme ça : 2 fois en haut, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Ma porte est très timide. Ne la regarde pas !",
+      "shy": [
+        "Tu l'as regardée ! Elle s'est enfuie ! Hi hi !",
+        "Encore raté ! Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Tu l'as prise par surprise."
+    },
+    "rooms": {
+      "main": [
+        "###T###",
+        "#.....#",
+        "#.....#",
+        "T.....#",
+        "#..@..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "shy_corner",
+    "chapter": "XXIII. Les portes timides",
+    "title": "Cache-cache",
+    "par": 15,
+    "hints": [
+      "Regarde la porte exprès pour la faire partir vers une place plus facile.",
+      "Commence comme ça : en bas, à droite, en bas, puis en haut."
+    ],
+    "say": {
+      "start": "~Ma porte ne bouge jamais.",
+      "win": "Grrr... Trouvée !"
+    },
+    "rooms": {
+      "main": [
+        "####T##",
+        "T..@_.#",
+        "#.....T",
+        "#...._T",
+        "#.....#",
+        "#.....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "shy_two",
+    "chapter": "XXIII. Les portes timides",
+    "title": "Haut et bas",
+    "par": 17,
+    "hints": [
+      "Fais-lui peur deux fois : elle reviendra à une place que tu peux atteindre par le côté.",
+      "Commence comme ça : en haut, puis 3 fois à gauche."
+    ],
+    "say": {
+      "start": "Elle court plus vite que toi ! Hi hi !",
+      "win": "Grrr... Elle est tout essoufflée."
+    },
+    "rooms": {
+      "main": [
+        "#T##T##",
+        "#.##.##",
+        "#.....#",
+        "#..._@#",
+        "#....##",
+        "#.....#",
+        "#####T#"
+      ]
+    }
+  },
+  {
+    "id": "shy_rocks",
+    "chapter": "XXIII. Les portes timides",
+    "title": "Quatre fenêtres",
+    "par": 16,
+    "hints": [
+      "Arrive au bord en montant ou en descendant, jamais droit vers la porte.",
+      "Commence comme ça : en bas, à droite, puis 2 fois en bas."
+    ],
+    "say": {
+      "start": "Quatre cachettes, toutes du même côté !",
+      "win": "Grrr... Elle avait pourtant de bonnes cachettes."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#@#...#",
+        "#.....T",
+        "##....#",
+        "#...._T",
+        "#.....T",
+        "#...._T",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "shy_three",
+    "chapter": "XXIII. Les portes timides",
+    "title": "Tourne en rond",
+    "par": 19,
+    "secret": true,
+    "hints": [
+      "La porte change toujours de place dans le même ordre, comme une aiguille de montre.",
+      "Commence comme ça : à gauche, 2 fois en haut, puis à droite."
+    ],
+    "say": {
+      "start": "~Elle choisit ses cachettes au hasard.",
+      "win": "Grrr... Tu as compris son manège."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.#.._T",
+        "#.....T",
+        "#....X#",
+        "#.....#",
+        "T._...#",
+        "#.@_..#",
+        "####T##"
+      ]
+    }
+  },
+  {
+    "id": "shy_chase",
+    "chapter": "XXIII. Les portes timides",
+    "title": "La course-poursuite",
+    "par": 23,
+    "hints": [
+      "Un mur ou un trou dans le chemin ? Fais partir la porte et va l'attendre ailleurs.",
+      "Commence comme ça : à droite, 2 fois en haut, puis à gauche."
+    ],
+    "say": {
+      "start": "Attrape-la si tu peux ! Hi hi hi !",
+      "fall": "Plouf ! Regarde où tu marches !",
+      "win": "Grrr... Ma pauvre petite porte."
+    },
+    "rooms": {
+      "main": [
+        "#TT####",
+        "#._...#",
+        "#.....#",
+        "#_....#",
+        "#._#.##",
+        "#..@..T",
+        "#T#####"
+      ]
+    }
+  },
+  {
+    "id": "sheep",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Les moutons de poussière",
+    "par": 5,
+    "hints": [
+      "Le mouton avance quand tu ne le regardes pas. Ne le laisse pas te toucher !",
+      "Commence comme ça : 2 fois en bas, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Je n'ai pas fait le ménage. Attention aux moutons !",
+      "creep": [
+        "Il avance dès que tu tournes le dos... Hi hi !",
+        ""
+      ],
+      "win": "Grrr... Même pas un petit atchoum ?"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#z...@#",
+        "#.###.#",
+        "#.....#",
+        "###D###"
+      ]
+    }
+  },
+  {
+    "id": "sheep_wall",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Autour de la table",
+    "par": 17,
+    "hints": [
+      "Les moutons vont tout droit vers toi. Fais le grand tour pour les attirer loin de la porte.",
+      "Commence comme ça : à droite, puis 3 fois à gauche."
+    ],
+    "say": {
+      "start": "~Mes moutons dorent toute la journée.",
+      "win": "Grrr... Ils ont la tête qui tourne."
+    },
+    "rooms": {
+      "main": [
+        "###D###",
+        "#.....#",
+        "#..z..#",
+        "#..@..#",
+        "#.###.#",
+        "#....z#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "sheep_stairs",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Mouton utile",
+    "par": 18,
+    "hints": [
+      "Un mouton sur le bouton ouvre la grille. Fais-le passer dessus !",
+      "Commence comme ça : en bas, puis 3 fois à gauche."
+    ],
+    "say": {
+      "start": "Même mes boutons sont pleins de poussière !",
+      "gates_open": [
+        "Hé ! Qui est sur mon bouton ?",
+        ""
+      ],
+      "win": "Grrr... Traître de mouton !"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#....g#",
+        "#..#zg#",
+        "#.#p@.#",
+        "#.....#",
+        "#...z.#",
+        "#D#####"
+      ]
+    }
+  },
+  {
+    "id": "sheep_button",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Derrière la caisse",
+    "par": 17,
+    "hints": [
+      "Une caisse bloque les moutons. Sers-t'en pour gagner du temps.",
+      "Commence comme ça : à droite, en bas, puis 2 fois à droite."
+    ],
+    "say": {
+      "start": "Deux moutons, une caisse, et toi au milieu !",
+      "win": "Grrr... Bien caché."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#..#..#",
+        "#...g.#",
+        "#@.zo.#",
+        "#.....#",
+        "#p..z.#",
+        "###D###"
+      ]
+    }
+  },
+  {
+    "id": "sheep_guard",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Les gardiens",
+    "par": 22,
+    "hints": [
+      "Trois moutons gardent la porte. Fais tout le tour pour les emmener avec toi.",
+      "Commence comme ça : à gauche, 2 fois à droite, puis en bas."
+    ],
+    "say": {
+      "start": "La porte est juste là. Vas-y ! Hi hi !",
+      "win": "Grrr... Mauvais gardiens !"
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#p@..zD",
+        "#.....#",
+        "#.#g#.#",
+        "#.zg..#",
+        "#z....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "sheep_night",
+    "chapter": "XXIV. Les moutons de poussière",
+    "title": "Des yeux dans le noir",
+    "par": 21,
+    "hints": [
+      "Dans le noir, tu vois leurs yeux. Emmène-les en haut, puis redescends.",
+      "Commence comme ça : à gauche, 2 fois en haut, puis à droite."
+    ],
+    "say": {
+      "start": "~Ces petits yeux ? Ce sont des lucioles.",
+      "sneeze": "Atchoum ! C'était pas une luciole ! Hi hi !",
+      "win": "Grrr... Tu n'as même pas eu peur."
+    },
+    "dark": true,
+    "rooms": {
+      "main": [
+        "#######",
+        "#.....#",
+        "#.#...#",
+        "#.@z#.#",
+        "#.##.z#",
+        "#.....#",
+        "#.....#",
+        "#####D#"
+      ]
+    }
+  },
+  {
+    "id": "lab_sheep",
+    "chapter": "XXV. Le laboratoire",
+    "title": "Le labo en désordre",
+    "par": 17,
+    "hints": [
+      "Les blocs debout arrêtent aussi les moutons. Fais un détour par le bas pour les semer.",
+      "Commence comme ça : à gauche, à droite, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Mon laboratoire ! Ne touche à rien !",
+      "win": "Grrr... Tu as tout dérangé !"
+    },
+    "rooms": {
+      "main": [
+        "#####D#",
+        "#....z#",
+        "#...s.#",
+        "#..@..#",
+        "#.u#z.#",
+        "#.y..z#",
+        "#.u.y.#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "lab_potion",
+    "chapter": "XXV. Le laboratoire",
+    "title": "Poids plume",
+    "par": 18,
+    "hints": [
+      "Minuscule, tu es si léger que le sol fissuré ne casse pas.",
+      "Commence comme ça : en bas, 2 fois à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "~Ce sol casse toujours. Même sous une plume.",
+      "win": "Grrr... Léger comme une plume."
+    },
+    "rooms": {
+      "main": [
+        "##D#####",
+        "#......#",
+        "#......#",
+        "##.....#",
+        "#h####h#",
+        "#qf@...#",
+        "#......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "lab_ice",
+    "chapter": "XXV. Le laboratoire",
+    "title": "La porte glissante",
+    "par": 17,
+    "hints": [
+      "Fais partir la porte, puis passe par le haut et redescends à côté d'elle.",
+      "Commence comme ça : 2 fois à droite, en haut, puis en bas."
+    ],
+    "say": {
+      "start": "Une porte timide sur la glace ! Quelle bonne idée !",
+      "win": "Grrr... Belle glissade."
+    },
+    "rooms": {
+      "main": [
+        "######T#",
+        "#....#.#",
+        "#..@i.i#",
+        "#.._.iiT",
+        "#.#iii.T",
+        "#...iii#",
+        "#..iiii#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "lab_crates",
+    "chapter": "XXV. Le laboratoire",
+    "title": "Le bouchon",
+    "par": 18,
+    "hints": [
+      "Un seul trou garde la porte. Pousse la caisse tout en haut, puis vers la gauche.",
+      "Commence comme ça : en haut, à gauche, puis 2 fois en bas."
+    ],
+    "say": {
+      "start": "Vite, vite ! Les moutons arrivent !",
+      "crate_fill": "Zut ! Mon trou !",
+      "win": "Grrr... Rapide et costaud."
+    },
+    "rooms": {
+      "main": [
+        "####D###",
+        "#..._..#",
+        "#......#",
+        "#......#",
+        "#@.#.oz#",
+        "#......#",
+        "#....z.#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "lab_shy",
+    "chapter": "XXV. Le laboratoire",
+    "title": "Coucou, c'est moi",
+    "par": 19,
+    "hints": [
+      "Une caisse peut boucher le trou devant une cachette de la porte.",
+      "Commence comme ça : à droite, en haut, à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "Elle a trouvé des cachettes bien gardées. Hi hi !",
+      "win": "Grrr... Coucou toi-même."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "T..#..#",
+        "#_..#.#",
+        "T__...#",
+        "#..o..#",
+        "#..@..#",
+        "#..o..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "lab_gates",
+    "chapter": "XXV. Le laboratoire",
+    "title": "L'expérience",
+    "par": 20,
+    "hints": [
+      "Reste grand pour pousser la caisse sur le bouton, puis bois la potion de gauche, tout en haut.",
+      "Commence comme ça : 2 fois en bas, en haut, puis en bas."
+    ],
+    "say": {
+      "start": "Expérience numéro 112 : coincer Pico !",
+      "gates_open": "Mon expérience ! Elle fuit !",
+      "win": "Grrr... Expérience ratée."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#q.#..#",
+        "#..hg.#",
+        "#.p#g.#",
+        "#@.h#.#",
+        "#qo#..D",
+        "#..#..#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "meet_ice",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "Moutons sur glace",
+    "par": 17,
+    "hints": [
+      "Les moutons ne vont pas sur la glace. Toi, si !",
+      "Commence comme ça : 2 fois en haut, à gauche, puis en haut."
+    ],
+    "say": {
+      "start": "~Les moutons patinent très bien.",
+      "win": "Grrr... Ils n'avaient pas de patins."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.i..i#",
+        "#.ii.i#",
+        "D.....#",
+        "#zi.@.#",
+        "#....z#",
+        "#.z...#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "meet_belt",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "La souris et le tapis",
+    "par": 18,
+    "secret": true,
+    "hints": [
+      "Le tapis t'empêche de monter de ce côté. Fais le tour par la gauche.",
+      "Commence comme ça : 4 fois à gauche."
+    ],
+    "say": {
+      "start": "La porte est en haut du tapis. Facile ! Hi hi !",
+      "win": "Grrr... Malin comme une souris."
+    },
+    "rooms": {
+      "main": [
+        "######D#",
+        "#......#",
+        "#..#...#",
+        "#...WWW#",
+        "##Xh####",
+        "#q.....#",
+        "#.....@#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "meet_twin",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "Le reflet géant",
+    "par": 18,
+    "hints": [
+      "La potion ne change que toi. Ton reflet reste grand : ne le laisse pas tomber !",
+      "Commence comme ça : en bas, à droite, en haut, puis à droite."
+    ],
+    "say": {
+      "start": "Petit Pico, grand reflet ! Hi hi !",
+      "win": "Grrr... Lequel est le vrai ?"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#@.h...#",
+        "#q.#...#",
+        "#..#m_.#",
+        "###.h.##",
+        "#......D",
+        "#......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "meet_spring",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "Coucou, boing !",
+    "par": 19,
+    "hints": [
+      "Utilise le ressort pour passer par-dessus les trous, dans les deux sens.",
+      "Commence comme ça : à gauche, 2 fois en haut, puis à gauche."
+    ],
+    "say": {
+      "start": "Elle se cache, et toi tu rebondis. Hi hi !",
+      "win": "Grrr... Attrapée au vol !"
+    },
+    "rooms": {
+      "main": [
+        "#T######",
+        "#j#....T",
+        "#.._._.#",
+        "#..j.._#",
+        "T.._...#",
+        "#.....@#",
+        "#..j...#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "meet_jump",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "La puce sauteuse",
+    "par": 19,
+    "hints": [
+      "Les ressorts marchent aussi quand tu es minuscule. Rebondis sur le premier pour trouver la potion.",
+      "Commence comme ça : à droite, en haut, à droite, puis à gauche."
+    ],
+    "say": {
+      "start": "Une puce qui saute ? Au secours !",
+      "win": "Grrr... Je vais me gratter toute la nuit."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#...jq.#",
+        "#.@....#",
+        "#......#",
+        "#h.#####",
+        "#._.h..#",
+        "#...#.j#",
+        "######D#"
+      ]
+    }
+  },
+  {
+    "id": "meet_gems",
+    "chapter": "XXVI. Les drôles de rencontres",
+    "title": "Le trésor poussiéreux",
+    "par": 21,
+    "hints": [
+      "Prends les gemmes du haut, puis fais le tour par le bas pour la dernière.",
+      "Commence comme ça : à droite, en haut, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "Mon trésor est bien gardé... par la poussière !",
+      "treasure_open": "Oh non ! Pas mon trésor !",
+      "win": "Grrr... J'aurais dû faire le ménage."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#......#",
+        "#*....*#",
+        "#.#...@#",
+        "#..z...G",
+        "#.#.z*.#",
+        "#......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "room_tiny",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "Sous le lit",
+    "par": 18,
+    "hints": [
+      "Il y a deux trous de souris. Passe par celui de gauche, loin du mouton.",
+      "Commence comme ça : à droite, en bas, à gauche, puis en bas."
+    ],
+    "say": {
+      "start": "Chut... Il y a des choses sous mon lit.",
+      "win": "Grrr... Sors de sous mon lit !"
+    },
+    "rooms": {
+      "main": [
+        "#D######",
+        "#..z...#",
+        "#...#..#",
+        "#h##.h.#",
+        "#....@.#",
+        "#....zq#",
+        "#......#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "room_shy",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "Le placard",
+    "par": 19,
+    "hints": [
+      "Attire les moutons vers le haut, puis cours vers la porte du bas.",
+      "Commence comme ça : à gauche, puis 3 fois à droite."
+    ],
+    "say": {
+      "start": "~Il n'y a personne dans mon placard.",
+      "win": "Grrr... Ferme la porte en partant."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#.@....#",
+        "#..#...#",
+        "T......#",
+        "#.zz...#",
+        "#......#",
+        "#......#",
+        "#####T##"
+      ]
+    }
+  },
+  {
+    "id": "room_both",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "La salle de jeux",
+    "par": 23,
+    "hints": [
+      "Fais le tour du mur : les moutons te suivent, et la porte reste libre.",
+      "Commence comme ça : en bas, puis 3 fois à droite."
+    ],
+    "say": {
+      "start": "On joue à chat ? C'est toi la souris ! Hi hi !",
+      "win": "Grrr... Je ne joue plus."
+    },
+    "rooms": {
+      "main": [
+        "#####T##",
+        "#@..z..#",
+        "#.....#T",
+        "#.z#...#",
+        "#......#",
+        "#.z..#.#",
+        "#......#",
+        "######T#"
+      ]
+    }
+  },
+  {
+    "id": "room_flock",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "Le troupeau",
+    "par": 23,
+    "hints": [
+      "Minuscule, passe par le trou de souris : les moutons, eux, n'y passent pas.",
+      "Commence comme ça : en haut, à gauche, à droite, puis à gauche."
+    ],
+    "say": {
+      "start": "Deux moutons... Non, trois ! Non... je ne sais plus.",
+      "win": "Grrr... Je me suis endormi en comptant."
+    },
+    "rooms": {
+      "main": [
+        "######D#",
+        "#..q...#",
+        "#......#",
+        "###h####",
+        "#...@..#",
+        "#.qz..##",
+        "##....z#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "room_mouse",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "Petite souris",
+    "par": 24,
+    "secret": true,
+    "hints": [
+      "Monte minuscule, fais peur à la porte, puis redescends et regrandis.",
+      "Commence comme ça : en bas, puis 3 fois à gauche."
+    ],
+    "say": {
+      "start": "~Elle est restée en haut. Va voir !",
+      "win": "Grrr... Elle est redescendue trop tôt."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "T...h..#",
+        "##.....#",
+        "#.h.X###",
+        "#.._...#",
+        "#.#..@.#",
+        "Tq.....#",
+        "###T#T##"
+      ]
+    }
+  },
+  {
+    "id": "room_key",
+    "chapter": "XXVII. Les chambres de Filou",
+    "title": "L'escalier de service",
+    "par": 25,
+    "hints": [
+      "Va jeter un œil à la porte en haut : elle descendra.",
+      "Commence comme ça : 2 fois à droite, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "En haut ? En bas ? Même moi, je ne sais plus !",
+      "win": "Grrr... Personne ne trouve jamais cette sortie."
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#...h..T",
+        "T...#..#",
+        "#h##h###",
+        "#......#",
+        "#.@.q..#",
+        "#...q..#",
+        "##T##T##"
+      ]
+    }
+  },
+  {
+    "id": "last_twin",
+    "chapter": "XXVIII. Le grand final",
+    "title": "Le bal des poussières",
+    "par": 24,
+    "hints": [
+      "Cogne-toi pour déplacer ton reflet tout seul, et garde les trous à l'œil.",
+      "Commence comme ça : à gauche, 2 fois en bas, puis à droite."
+    ],
+    "say": {
+      "start": "Toi, ton reflet, un mouton : tout le monde danse !",
+      "win": "Grrr... La danse est finie."
+    },
+    "rooms": {
+      "main": [
+        "#####D#",
+        "#.._.z#",
+        "#.._..#",
+        "#..m..#",
+        "#@._#.#",
+        "#.#..##",
+        "#.....#",
+        "#######"
+      ]
+    }
+  },
+  {
+    "id": "last_mirror",
+    "chapter": "XXVIII. Le grand final",
+    "title": "Deux Pico, une porte",
+    "par": 25,
+    "hints": [
+      "Ton reflet marche à l'envers. Surveille surtout où LUI va tomber.",
+      "Commence comme ça : en bas, 2 fois en haut, puis à gauche."
+    ],
+    "say": {
+      "start": "Deux Pico, et une porte qui a peur des deux !",
+      "twin_fall": "Plouf ! Pauvre reflet ! Hi hi !",
+      "win": "Grrr... Double victoire."
+    },
+    "rooms": {
+      "main": [
+        "#######",
+        "#.....#",
+        "#..._.#",
+        "#.....#",
+        "#.....#",
+        "#.m__@#",
+        "##...##",
+        "##T#T##"
+      ]
+    }
+  },
+  {
+    "id": "last_button",
+    "chapter": "XXVIII. Le grand final",
+    "title": "Le bouclier",
+    "par": 26,
+    "hints": [
+      "La caisse te protège des moutons : pousse-la vers le haut, puis vers le bas, puis tout à gauche.",
+      "Commence comme ça : à gauche, puis 3 fois en haut."
+    ],
+    "say": {
+      "start": "~Cette caisse ne sert à rien.",
+      "win": "Grrr... Plus que trois niveaux !"
+    },
+    "rooms": {
+      "main": [
+        "###D####",
+        "#.z.#..#",
+        "#...#..#",
+        "#g..#..#",
+        "#.....##",
+        "#p.#go.#",
+        "#..z..@#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "last_crates",
+    "chapter": "XXVIII. Le grand final",
+    "title": "Le dernier bouchon",
+    "par": 27,
+    "hints": [
+      "Pousse la caisse vers la droite, fais le tour, puis pousse-la vers le bas.",
+      "Commence comme ça : 2 fois à gauche, en haut, puis à droite."
+    ],
+    "say": {
+      "start": "Mes derniers moutons ! Les plus coquins !",
+      "win": "Grrr... Plus que deux niveaux !"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#......#",
+        "#..#...#",
+        "#.o....#",
+        "#.@.z..#",
+        "#..z...#",
+        "#...._.#",
+        "#####D##"
+      ]
+    }
+  },
+  {
+    "id": "last_gems",
+    "chapter": "XXVIII. Le grand final",
+    "title": "Les dernières gemmes",
+    "par": 27,
+    "hints": [
+      "Trois gemmes en bas à droite, une tout en haut. Reste minuscule.",
+      "Commence comme ça : 2 fois à droite, puis 2 fois en haut."
+    ],
+    "say": {
+      "start": "Mes dernières gemmes ! Je les ai comptées !",
+      "treasure_open": "Oh non ! Ma porte au trésor !",
+      "win": "Grrr... Il te reste UN niveau. Le pire !"
+    },
+    "rooms": {
+      "main": [
+        "########",
+        "#...h*.#",
+        "#....#.#",
+        "#......#",
+        "#..qh.##",
+        "#...#.*#",
+        "G@..#**#",
+        "########"
+      ]
+    }
+  },
+  {
+    "id": "last_trick",
+    "chapter": "XXVIII. Le grand final",
+    "title": "La farce ultime",
+    "par": 31,
+    "hints": [
+      "Deviens petit. Fais peur à la porte en haut, puis à droite, et redescends par la gauche.",
+      "Commence comme ça : à gauche, en bas, puis 2 fois à gauche."
+    ],
+    "say": {
+      "start": "~C'est un tout petit niveau de rien du tout.",
+      "shy": [
+        "Cours, ma petite porte, cours !",
+        ""
+      ],
+      "sneeze": "Atchoum ! Si près du but ! Hi hi !",
+      "win": "Tu... tu as gagné ? Pour de vrai ?"
+    },
+    "rooms": {
+      "main": [
+        "#T######",
+        "#..h.#.#",
+        "#.##...T",
+        "#...#..#",
+        "#.q#...#",
+        "#..#...#",
+        "#..#.@z#",
+        "#..hq..T",
+        "####T###"
       ]
     }
   }
