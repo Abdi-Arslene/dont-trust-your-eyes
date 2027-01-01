@@ -9,6 +9,9 @@
 *.aab
 *.ipa
 
+# Closed test journal: the repository is public
+/docs/test-ferme/
+
 # Secrets (keystores, export credentials)
 *.keystore
 *.jks

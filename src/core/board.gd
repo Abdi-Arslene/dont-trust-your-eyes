@@ -47,6 +47,8 @@ const BELTS := {"N": Vector2i.UP, "E": Vector2i.RIGHT, "S": Vector2i.DOWN, "W": 
 const TWIN_GROUND := [FLOOR, FILLED, BRIDGE, PLATE, GEM, VOID]  # where the reflection walks (it falls into holes)
 const SHEEP_GROUND := [FLOOR, FILLED, BRIDGE, PLATE, GEM]  # where dust sheep walk (never into a hole)
 const MAX_CARRY := 64  # a ride on belts, ice and springs never lasts longer (belts in a loop)
+## With none of these, every move can be walked back: no dead end (tests/players.gd checks it).
+const TRAPS := [CRATE, FRAGILE, PLANK, KEY, GATE, TWIN, SHEEP, POTION, ICE, SPRING, SWITCH]
 const CRATE_GROUND := [FLOOR, FILLED, BRIDGE, ICE, PLATE, VOID]  # where a crate can be pushed (and open gates)
 
 var room := ""
@@ -83,6 +85,7 @@ class Layout:
 	var gems: Array[Vector3i] = []
 	var shy: Array[Vector3i] = []  # the spots of the shy door, clockwise: the order it flees in
 	var twin_room := -1  # the room of Pico's reflection, -1 if there is none
+	var traps := false  # a move may put the door out of reach for good
 	var fast := false  # ice, belts or springs: one action may move several cells
 
 
@@ -102,6 +105,7 @@ static func from_level(level: Dictionary) -> Board:
 			for x in line.length():
 				var ch := line[x]
 				var at := Vector3i(x, y, ri)
+				l.traps = l.traps or ch in TRAPS or BELTS.has(ch)
 				if ch == START:
 					b.room = room_name
 					b._ri = ri
@@ -269,6 +273,10 @@ func crates() -> Array[Vector2i]:
 		if c.z == _ri:
 			found.append(Vector2i(c.x, c.y))
 	return found
+
+
+func can_trap() -> bool:
+	return _layout.traps
 
 
 func has_crates() -> bool:

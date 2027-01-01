@@ -4,14 +4,23 @@ extends RefCounted
 ## Proves levels can be finished, gives their par, and powers the in-game
 ## "show me the next move" hint.
 
+const DEAD_END_STATES := 20000  # enough for every level of the story (tests/players.gd checks it)
 const DIRS := {"U": Vector2i.UP, "R": Vector2i.RIGHT, "D": Vector2i.DOWN, "L": Vector2i.LEFT}
+
+
+## What a search leaves behind, besides the route.
+class Outcome:
+	var complete := false  # every state was explored: no route means a real dead end
+	var cancelled := false  # set it from another thread to stop the search at once
+	var seen := {}  # state keys met
 
 
 ## Shortest list of actions ("U", "R", "D", "L") or null if unsolvable.
 ## Actions that trigger any event in `forbid` (e.g. "fake_wall") are not explored.
 ## The estimate never overshoots and changes by at most 1 per action, so the
 ## first winning action found ends a shortest route.
-static func solve(start: Board, forbid: Array = [], max_states := 300000) -> Variant:
+## null also means "gave up after max_states" or "cancelled": outcome.complete tells them apart.
+static func solve(start: Board, forbid: Array = [], max_states := 300000, outcome: Outcome = null) -> Variant:
 	# Each state keeps its parent and the action that led to it: no path copies.
 	var boards: Array[Board] = [start]
 	var parents := PackedInt32Array([-1])
@@ -22,6 +31,8 @@ static func solve(start: Board, forbid: Array = [], max_states := 300000) -> Var
 	_push(open, start.estimate(), 0)
 	var f := 0
 	while f < open.size() and best.size() < max_states:
+		if outcome and outcome.cancelled:
+			return null
 		if open[f].is_empty():
 			f += 1
 			continue
@@ -52,7 +63,15 @@ static func solve(start: Board, forbid: Array = [], max_states := 300000) -> Var
 			parents.append(node)
 			actions.append(action)
 			costs.append(cost)
+	if outcome:
+		outcome.complete = f >= open.size()
+		outcome.seen = best
 	return null
+
+
+## True only when every state was explored: the door can really no longer be reached.
+static func is_stuck(board: Board, max_states := DEAD_END_STATES, outcome := Outcome.new()) -> bool:
+	return solve(board, [], max_states, outcome) == null and outcome.complete
 
 
 static func _push(open: Array[Array], f: int, node: int) -> void:

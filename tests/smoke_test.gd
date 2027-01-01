@@ -67,6 +67,25 @@ func _test_modes(main, save: Node, levels: Array) -> void:
 	await _wait(0.5)
 	_report("stuck for good", trapped._stuck and not trapped._board.lost)
 
+	# A crate in a corner: no hole to jump into, so Filou says it and the undo button blinks, until it is undone.
+	main._play(levels.map(func(l): return l.id).find("corner"))
+	await _wait(0.6)
+	var cornered = main._screen
+	cornered._on_swipe(Vector2i.RIGHT)
+	cornered._on_swipe(Vector2i.DOWN)
+	await _wait(0.5)
+	_report("no false alarm", not cornered._stuck_told and cornered._bar._pulses.is_empty())
+	cornered._on_swipe(Vector2i.DOWN)
+	await _wait(0.5)
+	_report("trapped by a crate", cornered._stuck_told and cornered._bar._pulses.size() == 1 and "Annule" in cornered._narrator._line)
+	cornered._on_swipe(Vector2i.LEFT)
+	cornered._on_undo()
+	await _wait(0.5)
+	_report("one undo, still trapped", cornered._stuck_told)
+	cornered._on_undo()
+	await _wait(0.5)
+	_report("undone, free again", not cornered._stuck_told and cornered._bar._pulses.is_empty())
+
 	# The story ends after its last level; the bonus chapters have their own ending.
 	main._after_level(Levels.story_end())
 	await _wait(0.6)

@@ -26,7 +26,7 @@ Le script produit `build/dont-trust-your-eyes.aab` : le préréglage « Android 
 2. Vérifie ton identité (pièce d'identité) et ton téléphone Android, via l'app Play Console.
 3. Les adresses e-mail et postales de contact du développeur sont affichées publiquement sur la fiche.
 
-**Règle importante pour les comptes personnels récents** : avant de pouvoir publier pour tout le monde, il faut un **test fermé** avec **au moins 12 testeurs** inscrits pendant **14 jours d'affilée**. Prévois une liste de 12 adresses Gmail (famille, amis, parents d'élèves). Les testeurs installent le jeu depuis un lien et le gardent installé pendant les 14 jours. Google demande ensuite quelques réponses sur le test (ce que les testeurs ont remonté, ce qui a changé) avant d'ouvrir la production.
+**Règle importante pour les comptes personnels récents** : avant de pouvoir publier pour tout le monde, il faut un **test fermé** avec **au moins 12 testeurs** inscrits pendant **14 jours d'affilée**. Prévois une liste de 12 adresses Gmail (famille, amis, parents d'élèves). Les testeurs installent le jeu depuis un lien et le gardent installé pendant les 14 jours. Google demande ensuite quelques réponses sur le test (ce que les testeurs ont remonté, ce qui a changé) avant d'ouvrir la production. Plan de test, messages aux testeurs et réponses : [TEST_FERME.md](TEST_FERME.md).
 
 ## 3. Créer l'app dans la Play Console
 
@@ -142,7 +142,31 @@ Deux pipelines sont dans [.github/workflows/](../.github/workflows/) :
    ```
 3. Suis l'avancement dans l'onglet **Actions** du dépôt GitHub. La nouvelle version arrive dans **Test fermé** de la Play Console, puis passe l'examen de Google.
 
-Pour une autre piste (`internal`, `beta`, `production`), lance le pipeline à la main : **Actions › Publier sur Google Play › Run workflow**, avec la version et la piste.
+Pour les pistes `internal` ou `beta`, lance le pipeline à la main : **Actions › Publier sur Google Play › Run workflow**, avec la version et la piste. Pour la production, on ne reconstruit pas : on promeut la version testée (ci-dessous).
+
+### Passer en production
+
+Le pipeline **Promouvoir sur Google Play** (`promote.yml`) envoie en production la version que les testeurs ont déjà. Il se lance à la main, avec trois actions :
+
+| Action | Effet |
+|---|---|
+| `statut` | Affiche les versions présentes sur chaque piste. Ne publie rien. |
+| `verifier` | Demande à Google si la version serait acceptée. Ne publie rien. |
+| `publier` | Publie. Il faut écrire `PUBLIER 1.3.0` (avec la bonne version) dans `confirm`. |
+
+Il faut d'abord l'**accès à la production** (section 2 : 12 testeurs, 14 jours) et le droit **Publier en production** pour le compte de service. Sans cet accès, Google répond « Precondition check failed ».
+
+### L'agent `play-store`
+
+Dans Claude Code, ouvert sur ce dossier : « utilise l'agent play-store pour… » (voir où en est le jeu, valider la 1.4.0, l'envoyer en test fermé, la passer en production). Il suit ces étapes et demande ton accord avant chaque publication. Ses instructions sont dans [.claude/agents/play-store.md](../.claude/agents/play-store.md).
+
+La validation se lance aussi seule, sans rien publier :
+
+```
+node tools/play/validate.mjs --version 1.4.0
+```
+
+Elle contrôle la fiche, joue tous les niveaux, construit le `.aab` signé et vérifie son contenu, puis lance le jeu sur l'émulateur `dtye_pixel`. Le rapport et les captures sont dans `build/validation/`.
 
 Le numéro de version vient uniquement du tag : `export_presets.cfg` garde `1.0.0` pour les builds faits sur le PC. Tant que la toute première version n'a pas fini son examen chez Google, l'API peut refuser l'envoi (« only releases with status draft may be created on draft app ») : attends la fin de l'examen.
 

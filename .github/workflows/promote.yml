@@ -1,0 +1,52 @@
+# Sends a version that testers already have to another track, usually production, without rebuilding it.
+# Only by hand (Actions > Promouvoir sur Google Play), or through the play-store agent.
+# "statut" and "verifier" publish nothing. "publier" needs the exact words PUBLIER 1.2.3.
+name: Promouvoir sur Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "statut : lire les pistes. verifier : essai sans publier. publier : pour de vrai"
+        type: choice
+        options: [statut, verifier, publier]
+        default: statut
+      version:
+        description: "Version déjà en test (ex. 1.3.0)"
+        default: ""
+      to:
+        description: "Piste d'arrivée"
+        type: choice
+        options: [production, beta]
+        default: production
+      fraction:
+        description: "Part des joueurs : 1 = tous, 0.2 = 20 % (mises à jour seulement)"
+        default: "1"
+      confirm:
+        description: "Pour publier, écrire : PUBLIER 1.3.0"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: google-play  # never two changes at once
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Tests of the publishing tools
+        run: node --test tests/play/*.test.mjs
+
+      - name: Google Play
+        env:  # inputs go through the environment, never straight into the shell
+          ACTION: ${{ inputs.action }}
+          VERSION: ${{ inputs.version }}
+          TO: ${{ inputs.to }}
+          FRACTION: ${{ inputs.fraction }}
+          CONFIRM: ${{ inputs.confirm }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: node tools/play/play.mjs

@@ -17,7 +17,7 @@ var _hint := IconButton.new("hint")
 var _undo := IconButton.new("undo")
 var _tint := Control.new()  # the sign of the colour in force: reversed, or a quarter turn
 var _tint_name := "white"
-var _pulse: Tween
+var _pulses := {}  # button -> its blinking tween
 var _lives := Control.new()  # dreams: one heart per life; survival: the energy gauge
 var _life_count := 0
 var _life_max := 0
@@ -159,10 +159,20 @@ func set_items(items: Array) -> void:
 
 
 func pulse_hint(on: bool) -> void:
-	if _pulse:
-		_pulse.kill()
-	_hint.modulate = Color.WHITE
+	_blink(_hint, on)
+
+
+func pulse_undo(on: bool) -> void:
+	_blink(_undo, on)
+
+
+func _blink(button: IconButton, on: bool) -> void:
+	if _pulses.has(button):
+		_pulses[button].kill()
+		_pulses.erase(button)
+	button.modulate = Color.WHITE
 	if on:
-		_pulse = create_tween().set_loops()
-		_pulse.tween_property(_hint, "modulate", Color(0.5, 0.85, 1.0), 0.45)
-		_pulse.tween_property(_hint, "modulate", Color.WHITE, 0.45)
+		var pulse := create_tween().set_loops()
+		pulse.tween_property(button, "modulate", Color(0.5, 0.85, 1.0), 0.45)
+		pulse.tween_property(button, "modulate", Color.WHITE, 0.45)
+		_pulses[button] = pulse

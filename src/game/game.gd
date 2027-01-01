@@ -21,6 +21,8 @@ const DEFAULT_SAY := {
 	"gate_closed": "Hi hi ! La grille est fermée !",
 	"crumble": "Crac ! Le sol s'est effondré derrière toi ! Hi hi !",
 	"stuck": "Hi hi hi ! Tu es coincé pour toujours ! Il ne te reste plus qu'à sauter dans le trou...",
+	"trapped": "Hi hi ! Te voilà coincé ! Annule avec la flèche, ou recommence !",
+	"trapped_run": "Hi hi ! Te voilà coincé ! Il faut recommencer !",  # no undo in dreams and survival
 	"too_small": "Hi hi ! Tu es trop petit pour pousser ça !",
 	"too_big": "Hi hi ! Tu es trop gros pour ce trou de souris !",
 	"shrink": ["Oh ! Tu es minuscule !", ""],
@@ -77,8 +79,12 @@ var _pushes := 0  # crates pushed in this try, counted for the collection when t
 var _hinted := false  # the eye showed a move: stars capped at 2
 var _hint_step := 0  # how many written hints were read (kept across restarts)
 var _hint_task := -1
-var _stuck_task := -1  # after the floor fell in: is the door still reachable?
+var _stuck_task := -1  # after a move: is the door still reachable?
 var _stuck := false
+var _stuck_told := false  # Filou said it: nothing more to work out until an undo or a restart
+var _stuck_again := false  # Pico moved on while the answer was being worked out
+var _stuck_search: Solver.Outcome
+var _stuck_event := "trapped"  # what Filou says: "stuck" after the floor fell in
 var _tries := 0  # restarts so far: a late answer about an old try is ignored
 var _hint_result := ""
 var _fails := 0
@@ -188,6 +194,7 @@ func _exit_tree() -> void:
 	if _hint_task != -1:
 		WorkerThreadPool.wait_for_task_completion(_hint_task)
 	if _stuck_task != -1:
+		_stuck_search.cancelled = true  # or leaving the level could freeze a slow phone
 		WorkerThreadPool.wait_for_task_completion(_stuck_task)
 
 
@@ -197,9 +204,13 @@ func _process(_delta: float) -> void:
 		WorkerThreadPool.wait_for_task_completion(_stuck_task)
 		_stuck_task = -1
 		if _stuck and not (_board.won or _board.lost):
+			_stuck_told = true
 			_filou.set_mood("laugh", 2.0)
 			Sfx.play("giggle")
-			_say("stuck")
+			_say("trapped_run" if _stuck_event == "trapped" and _run != null else _stuck_event)
+			_bar.pulse_undo(_run == null)
+		elif _stuck_again:
+			_check_stuck(_stuck_event)
 	if _hint_task != -1 and WorkerThreadPool.is_task_completed(_hint_task):
 		WorkerThreadPool.wait_for_task_completion(_hint_task)
 		_hint_task = -1
@@ -237,7 +248,7 @@ func _restart() -> void:
 		_fall_tween.kill()
 	_board = Board.from_level(_level)
 	_tries += 1
-	_stuck = false
+	_forget_stuck()
 	_view.board = _board
 	_view.show_fakes = Save.walls_revealed
 	_view.reset()
@@ -307,6 +318,7 @@ func _on_swipe(dir: Vector2i) -> void:
 	_remember()
 	_moves += 1
 	var stairs_before := _board.stairs_signature()
+	var state_before := _board.state_key()
 	var events := _board.move(dir)
 	_pay(1)
 	var reacted := {}
@@ -316,6 +328,8 @@ func _on_swipe(dir: Vector2i) -> void:
 			_react(event)
 	if not "step" in events or ["tint", "portal", "push", "slide", "toggle", "hop", "belt", "twin_bump", "shrink", "grow", "shy", "creep"].any(func(e): return e in events):
 		_swipe.stop_hold()  # holding the finger walks on, but never into a wall, a crate, ice or a new colour
+	if _board.can_trap() and _board.state_key() != state_before:
+		_check_stuck("stuck" if "crumble" in events else "trapped")
 	if _board.stairs_signature() != stairs_before:
 		Sfx.play("turn", randf_range(0.9, 1.1))
 	_bar.set_moves(_moves, Levels.goal(_level))
@@ -350,7 +364,6 @@ func _react(event: String) -> void:
 		"crumble":
 			if _board.crumbled.x >= 0:
 				_view.burst(_board.crumbled, _theme.floor[1].darkened(0.3), 22, 1.0)
-			_check_stuck()
 		"pickup":
 			_view.burst(_board.pos, Look.GOLD, 16, 1.2)
 			_bar.set_items(_board.items)
@@ -458,15 +471,33 @@ func _finish() -> void:
 			t.tween_callback(_win.open.bind(cheer, stars, info, notes, "Menu", "Niveau suivant"))
 
 
-## The floor fell in behind Pico: if the door can no longer be reached, Filou says so
-## (worked out on a thread; the answer is dropped if the level restarted meanwhile).
-func _check_stuck() -> void:
-	if _stuck_task != -1 or _board.won or _board.lost:
+## A crate in a corner, a floor that fell in, a sheep in the way: if the door can no longer be
+## reached, Filou says so, or a child would wander for nothing (tests/players.gd measures it).
+## Worked out on a thread; the answer is dropped if the level restarted or a move was undone meanwhile.
+func _check_stuck(event: String) -> void:
+	if _stuck_told or _board.won or _board.lost:
 		return
+	if _stuck_task != -1:  # the answer about the last move is late: drop it and look again from here
+		_stuck_search.cancelled = true
+		_stuck_again = true
+		if event == "stuck":
+			_stuck_event = event
+		return
+	_stuck_again = false
+	_stuck_event = event
+	_stuck_search = Solver.Outcome.new()
+	var search := _stuck_search
 	var snapshot := _board.clone()
 	var tries := _tries
 	_stuck = false
-	_stuck_task = WorkerThreadPool.add_task(func(): _stuck = tries == _tries and Solver.solve(snapshot, [], 50000) == null)
+	_stuck_task = WorkerThreadPool.add_task(func(): _stuck = Solver.is_stuck(snapshot, Solver.DEAD_END_STATES, search) and tries == _tries)
+
+
+func _forget_stuck() -> void:
+	_stuck = false
+	_stuck_told = false
+	_stuck_again = false
+	_bar.pulse_undo(false)
 
 
 ## Dreams: a fall or a restart costs a life. Survival: a fall costs energy.
@@ -566,7 +597,7 @@ func _on_undo() -> void:
 	_pushes = past.pushes
 	_hinted = _hinted or past.hinted
 	_tries += 1  # a "stuck" answer about the move undone is void
-	_stuck = false
+	_forget_stuck()
 	_view.rewind(_board)
 	if not same_room:
 		_layout()
@@ -575,6 +606,8 @@ func _on_undo() -> void:
 	_bar.set_items(_board.items)
 	_bar.set_moves(_moves, Levels.goal(_level))
 	_bar.set_undo_enabled(not _history.is_empty())
+	if _board.can_trap():
+		_check_stuck("trapped")  # one move back may not be enough
 	Sfx.play("undo")
 
 

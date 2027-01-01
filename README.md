@@ -35,10 +35,12 @@ src/
     sfx.gd               sons/musique synthétisés + vibrations (Sfx)
 tests/
   run_tests.gd           règles + chaque niveau faisable, par/secret du JSON vérifiés
+  players.gd             joueurs simulés : impasses et niveaux trop durs (node tools/play/simulate.mjs)
   smoke_test.gd          joue les 131 niveaux via la vraie interface, l'ampoule, annuler, le défi du jour, une partie de rêves, l'atelier, les costumes
 tools/
   export_release.ps1     build signé pour le Play Store (.aab)
   store_art.gd           dessine les icônes et la bannière du store avec le code du jeu
+  play/                  validation avant publication et promotion en production (agent play-store, docs/PLAY_STORE.md)
 docs/store/              icône 512, bannière, captures pour la fiche Play Store
 ```
 
